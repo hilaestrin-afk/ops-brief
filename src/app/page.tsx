@@ -15,7 +15,8 @@ import { JiraError } from "@/jira/http";
 import { staleMessage } from "@/jira/sync";
 import { runRules } from "@/rules";
 import { CopyText } from "@/components/copy-text";
-import { ItemKey } from "@/components/ui";
+import { ItemName, TeamFilter, UpdatedAt } from "@/components/ui";
+import { chosenTeam, filterByTeam, teamChoices, type TeamChoice } from "@/views/team-filter";
 import { briefAsText } from "@/views/brief-text";
 import { buildOpenIssuesView, type AttentionRow, type OpenIssuesView, type WeekCount } from "@/views/open-issues";
 import { asOfDate } from "@/views/screens";
@@ -98,8 +99,7 @@ function AttentionTable({ rows, caption }: { rows: AttentionRow[]; caption: stri
                 <FlagBadge row={row} />
               </td>
               <td className="py-3 pr-3">
-                <ItemKey keyText={row.key} url={row.url} />
-                <div className="mt-0.5">{row.summary}</div>
+                <ItemName keyText={row.key} summary={row.summary} url={row.url} />
                 <div className="mt-0.5 text-xs text-muted md:hidden">{row.team}</div>
               </td>
               <td className="hidden py-3 pr-3 md:table-cell">{row.team}</td>
@@ -138,8 +138,7 @@ function WeekNumber({ count }: { count: WeekCount }) {
       <ul className="mt-2 max-h-64 overflow-y-auto text-sm">
         {count.items.map((item) => (
           <li key={item.key} className="flex gap-2 border-b border-line py-1">
-            <ItemKey keyText={item.key} url={item.url} />
-            <span>{item.summary}</span>
+            <ItemName keyText={item.key} summary={item.summary} url={item.url} inline />
           </li>
         ))}
       </ul>
@@ -147,9 +146,22 @@ function WeekNumber({ count }: { count: WeekCount }) {
   );
 }
 
-function Brief({ view, data, now, note, text }: { view: OpenIssuesView; data: BriefData; now: Date; note: RefreshNote | null; text: string }) {
+function Brief({
+  view,
+  data,
+  now,
+  note,
+  text,
+  choices,
+}: {
+  view: OpenIssuesView;
+  data: BriefData;
+  now: Date;
+  note: RefreshNote | null;
+  text: string;
+  choices: TeamChoice[];
+}) {
   const tz = data.config.time_zone;
-  const synced = new Date(data.takenAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
   const asOf = asOfDate(now, tz);
   const notice = data.stale
     ? staleMessage(data.stale, tz)
@@ -166,9 +178,7 @@ function Brief({ view, data, now, note, text }: { view: OpenIssuesView; data: Br
           {view.title} · {data.mode === "demo" ? `demo data from ${asOf}` : `week of ${asOf}`}
         </p>
         <div className="flex items-center gap-3">
-          <p className="mono text-xs text-muted">
-            {data.mode === "demo" ? "Saved copy from" : "Last synced"} <time dateTime={data.takenAt}>{synced}</time>
-          </p>
+          <UpdatedAt at={data.takenAt} timeZone={tz} demo={data.mode === "demo"} />
           <form method="post" action="/api/refresh">
             <button type="submit" className="button mono text-xs">
               Refresh
@@ -187,8 +197,9 @@ function Brief({ view, data, now, note, text }: { view: OpenIssuesView; data: Br
         <span className="highlight mono">{view.headline.count}</span> {view.headline.rest}
       </h1>
       <p className="mt-3 max-w-2xl text-muted">{view.subline}</p>
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <CopyText text={text} />
+        <TeamFilter choices={choices} team={view.team} />
       </div>
 
       <dl className="strip mt-8">
@@ -278,7 +289,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   const now = data.mode === "demo" ? new Date(data.takenAt) : new Date();
   const result = runRules({ items: data.items, history: data.history, config: data.config, now });
-  const view = buildOpenIssuesView(result, data.items, data.config);
-  const text = briefAsText(view, result, data.config, asOfDate(now, data.config.time_zone));
-  return <Brief view={view} data={data} now={now} note={note} text={text} />;
+  const choices = teamChoices(data.items);
+  const team = chosenTeam(params.team, choices);
+  const shown = filterByTeam(result, team);
+  const view = buildOpenIssuesView(shown, data.items, data.config, team);
+  const text = briefAsText(view, shown, data.config, asOfDate(now, data.config.time_zone));
+  return <Brief view={view} data={data} now={now} note={note} text={text} choices={choices} />;
 }

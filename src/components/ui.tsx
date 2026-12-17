@@ -6,13 +6,27 @@
 import Link from "next/link";
 import type { BriefData } from "@/data/source";
 import type { Badge, ProgressBar } from "@/views/screens";
+import type { TeamChoice } from "@/views/team-filter";
 import { asOfDate } from "@/views/screens";
 
-export function ItemKey({ keyText, url }: { keyText: string; url: string | null }) {
-  if (!url) return <span className="mono text-xs">{keyText}</span>;
+/**
+ * An item's key and name. When the Jira address is set, the whole thing is one
+ * link that opens the item in Jira in a new tab, so a reader can act on it
+ * straight from the brief. With no address (as in the demo) it's plain text.
+ */
+export function ItemName({ keyText, summary, url, inline = false }: { keyText: string; summary: string; url: string | null; inline?: boolean }) {
+  const name = inline ? <span>{summary}</span> : <span className="mt-0.5 block">{summary}</span>;
+  const body = (
+    <>
+      <span className="mono text-xs">{keyText}</span>
+      {inline ? " " : null}
+      {name}
+    </>
+  );
+  if (!url) return inline ? <span>{body}</span> : <div>{body}</div>;
   return (
-    <a href={url} className="mono text-xs underline underline-offset-4" rel="noreferrer noopener" target="_blank">
-      {keyText}
+    <a href={url} className={`item-link ${inline ? "" : "block"}`} rel="noreferrer noopener" target="_blank">
+      {body}
       <span className="sr-only"> (opens Jira in a new tab)</span>
     </a>
   );
@@ -72,16 +86,13 @@ export function ScreenTop({
 }) {
   const tz = data.config.time_zone;
   const asOf = asOfDate(now, tz);
-  const synced = new Date(data.takenAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-fg pb-3">
         <p className="mono text-xs uppercase tracking-widest">
           {screen} · {data.mode === "demo" ? `demo data from ${asOf}` : `week of ${asOf}`}
         </p>
-        <p className="mono text-xs text-muted">
-          {data.mode === "demo" ? "Saved copy from" : "Last synced"} <time dateTime={data.takenAt}>{synced}</time>
-        </p>
+        <UpdatedAt at={data.takenAt} timeZone={tz} demo={data.mode === "demo"} />
       </div>
       <h1 className="mt-8 text-2xl leading-tight md:text-4xl">{headline}</h1>
       <p className="mt-3 max-w-2xl text-muted">{subline}</p>
@@ -90,3 +101,76 @@ export function ScreenTop({
 }
 
 export const TH = "mono py-2 pr-3 text-xs font-semibold uppercase tracking-widest";
+
+/**
+ * A small "i" that explains a label. Hover or focus shows the text, and a tap
+ * or Enter keeps it open, so it works with a mouse, a keyboard and a phone.
+ * Built on <details>, so it needs no script.
+ */
+export function InfoTip({ label, text }: { label: string; text: string }) {
+  return (
+    <details className="info-tip">
+      <summary aria-label={`What ${label} means`} className="info-icon mono">
+        i
+      </summary>
+      <span role="note" className="info-text normal-case tracking-normal">
+        {text}
+      </span>
+    </details>
+  );
+}
+
+/** "Last updated" plus the date and time the data was read, in the brief's time zone. */
+export function updatedText(at: string, timeZone: string): string {
+  return new Date(at).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  });
+}
+
+/**
+ * The small "Last updated" line at the top of every screen, so a reader can
+ * trust how fresh the numbers are. In demo mode it says the data is a saved copy.
+ */
+export function UpdatedAt({ at, timeZone, demo }: { at: string; timeZone: string; demo: boolean }) {
+  return (
+    <p className="mono text-xs text-muted">
+      Last updated <time dateTime={at}>{updatedText(at, timeZone)}</time>
+      {demo ? " · saved demo data" : null}
+    </p>
+  );
+}
+
+/**
+ * Pick a team on Open issues. A plain form that puts the team in the address
+ * (?team=...), so it needs no script and a filtered view can be shared.
+ */
+export function TeamFilter({ choices, team }: { choices: TeamChoice[]; team: string | null }) {
+  return (
+    <form method="get" action="/" className="flex flex-wrap items-center gap-2" aria-label="Filter by team">
+      <label htmlFor="team" className="mono text-xs uppercase tracking-widest text-muted">
+        Team
+      </label>
+      <select id="team" name="team" defaultValue={team ?? ""} className="select mono text-xs">
+        <option value="">All teams</option>
+        {choices.map((c) => (
+          <option key={c.value} value={c.value}>
+            {c.label}
+          </option>
+        ))}
+      </select>
+      <button type="submit" className="button mono text-xs">
+        Show
+      </button>
+      {team !== null && (
+        <Link href="/" className="mono text-xs underline underline-offset-4">
+          Show all teams
+        </Link>
+      )}
+    </form>
+  );
+}

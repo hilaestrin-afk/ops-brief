@@ -17,6 +17,7 @@ for (const link of NAV_LINKS) {
     await page.goto(link.href);
 
     await expect(page.locator("h1")).toBeVisible();
+    await expect(page.getByText(/^Last updated .+ · saved demo data$/)).toBeVisible();
     const nav = page.getByRole("navigation", { name: "Screens" });
     await expect(nav.getByRole("link", { name: link.label })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("link", { name: "Ops Brief" })).toHaveAttribute("href", "/");
@@ -60,4 +61,45 @@ test("the text stays readable: body text and background differ in both modes", a
     return [s.color, s.backgroundColor];
   });
   expect(fg).not.toBe(bg);
+});
+
+test("No team on the setup check explains itself on hover, keyboard and tap", async ({ page }) => {
+  await page.goto("/setup");
+  const icon = page.getByLabel("What No team means");
+  const help = page.getByRole("note").filter({ hasText: "No team set in Jira" });
+  await expect(help).toBeHidden();
+
+  await icon.hover();
+  await expect(help).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(help).toBeHidden();
+
+  await icon.focus();
+  await expect(help).toBeVisible();
+  await page.keyboard.press("Enter");
+  await page.locator("h1").click();
+  await expect(help).toBeVisible(); // Enter keeps it open after focus leaves
+  await icon.click();
+  await page.locator("h1").click();
+  await expect(help).toBeHidden();
+});
+
+test("the team filter shows one team's items, keeps the team in the address, and resets", async ({ page }) => {
+  await page.goto("/");
+  const select = page.getByLabel("Team", { exact: true });
+  await expect(select).toHaveValue("");
+  const team = "Keel Integrations";
+  await select.selectOption(team);
+  await page.getByRole("button", { name: "Show" }).click();
+  await expect(page).toHaveURL(/[?&]team=Keel(\+|%20)Integrations/);
+  await expect(select).toHaveValue(team);
+  await expect(page.getByText(new RegExp(`in ${team}\\.`, "i")).first()).toBeVisible();
+  await page.getByRole("link", { name: "Show all teams" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(select).toHaveValue("");
+});
+
+test("OKRs says how it counts work done", async ({ page }) => {
+  await page.goto("/okrs");
+  await expect(page.getByText("Done is weighed by story points", { exact: false })).toBeVisible();
 });

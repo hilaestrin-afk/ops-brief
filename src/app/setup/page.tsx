@@ -10,7 +10,8 @@ import { detectMode } from "@/data/mode";
 import { liveHttp } from "@/data/source";
 import { demoConfig, demoSnapshot } from "@/demo";
 import { CACHE_MS } from "@/jira/sync";
-import { checkDemo, checkLive, type CheckLevel, type SetupReport } from "@/setup/check";
+import { InfoTip, UpdatedAt } from "@/components/ui";
+import { checkDemo, checkLive, NO_TEAM_HELP, type CheckLevel, type SetupReport } from "@/setup/check";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Setup check · Ops Brief" };
@@ -27,18 +28,29 @@ const VERDICT: Record<CheckLevel, string> = {
   fail: "Something needs fixing before the brief can work.",
 };
 
-let cached: { at: number; report: SetupReport } | null = null;
+interface Checked {
+  report: SetupReport;
+  /** When the data behind the report was read, and the time zone to show it in. */
+  at: string;
+  timeZone: string;
+}
 
-async function getReport(): Promise<SetupReport | { problems: string[] }> {
+let cached: { at: number; checked: Checked } | null = null;
+
+async function getReport(): Promise<Checked | { problems: string[] }> {
   const mode = detectMode();
   if (mode.kind === "misconfigured") return { problems: [mode.problem] };
   try {
-    if (mode.kind === "demo") return checkDemo(demoSnapshot.items, demoConfig());
-    if (cached && Date.now() - cached.at < CACHE_MS) return cached.report;
+    if (mode.kind === "demo") {
+      const config = demoConfig();
+      return { report: checkDemo(demoSnapshot.items, config), at: demoSnapshot.takenAt, timeZone: config.time_zone };
+    }
+    if (cached && Date.now() - cached.at < CACHE_MS) return cached.checked;
     const config = loadConfig();
     const report = await checkLive(liveHttp(config), config);
-    cached = { at: Date.now(), report };
-    return report;
+    const checked = { report, at: new Date().toISOString(), timeZone: config.time_zone };
+    cached = { at: Date.now(), checked };
+    return checked;
   } catch (err) {
     if (err instanceof ConfigError) return { problems: err.problems };
     throw err;
@@ -46,15 +58,15 @@ async function getReport(): Promise<SetupReport | { problems: string[] }> {
 }
 
 export default async function SetupPage() {
-  const report = await getReport();
+  const got = await getReport();
 
-  if ("problems" in report) {
+  if ("problems" in got) {
     return (
       <main id="main" className="mx-auto max-w-3xl p-8">
         <h1 className="text-xl">Setup check</h1>
         <p className="mt-2">The settings need fixing before Ops Brief can check Jira.</p>
         <ul className="mt-4 list-disc pl-6">
-          {report.problems.map((p) => (
+          {got.problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
@@ -62,21 +74,30 @@ export default async function SetupPage() {
     );
   }
 
+  const { report } = got;
   return (
     <main id="main" className="mx-auto max-w-3xl p-8">
-      <p className="mono text-xs uppercase tracking-widest text-muted">Setup check · {report.mode} mode · read-only</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="mono text-xs uppercase tracking-widest text-muted">Setup check · {report.mode} mode · read-only</p>
+        <UpdatedAt at={got.at} timeZone={got.timeZone} demo={report.mode === "demo"} />
+      </div>
       <h1 className="mt-2 text-xl">
         {report.mode === "demo" && report.level === "ok" ? "All good. The demo copy reads cleanly." : VERDICT[report.level]}
       </h1>
 
       <dl className="mt-6 grid grid-cols-3 gap-4">
-        {[
-          ["Items", report.itemCount],
-          ["Teams", report.teamCount],
-          ["No team", report.itemsWithoutTeam],
-        ].map(([label, value]) => (
+        {(
+          [
+            ["Items", report.itemCount, null],
+            ["Teams", report.teamCount, null],
+            ["No team", report.itemsWithoutTeam, NO_TEAM_HELP],
+          ] as const
+        ).map(([label, value, help]) => (
           <div key={label} className="border-t border-fg pt-2">
-            <dt className="text-xs uppercase tracking-widest text-muted">{label}</dt>
+            <dt className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted">
+              {label}
+              {help && <InfoTip label={label} text={help} />}
+            </dt>
             <dd className="mono text-2xl">{value}</dd>
           </div>
         ))}

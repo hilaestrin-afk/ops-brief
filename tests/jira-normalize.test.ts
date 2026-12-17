@@ -1,3 +1,4 @@
+import { testConfig } from "./helpers/items";
 import { describe, expect, it } from "vitest";
 import { parseConfig } from "@/config/load";
 import { mapFields, type JiraField } from "@/jira/fields";
@@ -99,6 +100,16 @@ describe("finding fields by name", () => {
     expect(m.startDate).toBe("customfield_20001");
     expect(m.points).toBe("customfield_20002");
     expect(m.dueDate).toBe("duedate");
+  });
+
+  it("uses the story points field named in the settings", () => {
+    const fields: JiraField[] = [
+      { id: "customfield_30000", name: "Story Points" },
+      { id: "customfield_30001", name: "Effort" },
+    ];
+    const named = testConfig("fields:\n  story_points: Effort\n");
+    expect(mapFields(fields, named).map.points).toBe("customfield_30001");
+    expect(mapFields(fields, config).map.points).toBe("customfield_30000");
   });
 
   it("says when a needed field is missing", () => {

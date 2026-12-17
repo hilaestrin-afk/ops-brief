@@ -76,6 +76,8 @@ const fieldsSchema = z.strictObject({
   due_date: z.string().default("Due date"),
   /** A field or label prefix where an objective's owner sets On track / At risk / Off track. Empty means not used. */
   owner_call: z.string().default(""),
+  /** The story points field's name. Empty looks for "Story Points" or "Story point estimate". */
+  story_points: z.string().default(""),
 });
 
 const signalsSchema = z.strictObject({
@@ -146,6 +148,8 @@ const rulesSchema = z.strictObject({
   okrs: z
     .strictObject({
       objective_type: z.string().default("Epic"),
+      /** points: each child item weighs its story points, and one with none counts as 1. items: every child counts the same. */
+      measure: z.enum(["points", "items"]).default("points"),
       at_risk_points: percent.default(15),
       watch_points: percent.default(10),
       weeks_behind: z.number().int().min(1).max(12).default(2),

@@ -1,6 +1,6 @@
 /** OKRs: each objective's progress against plan, flagged only after it stays behind for weeks in a row. */
 import type { Metadata } from "next";
-import { Bar, ItemKey, ScreenNotice, ScreenTop, StatusBadge, TH } from "@/components/ui";
+import { Bar, ItemName, ScreenNotice, ScreenTop, StatusBadge, TH } from "@/components/ui";
 import { loadScreen } from "@/data/screen-data";
 import { buildOkrsView } from "@/views/screens";
 
@@ -49,8 +49,7 @@ export default async function OkrsPage() {
                     <StatusBadge badge={row.badge} />
                   </td>
                   <td className="py-3 pr-3">
-                    <ItemKey keyText={row.key} url={row.url} />
-                    <div className="mt-0.5">{row.summary}</div>
+                    <ItemName keyText={row.key} summary={row.summary} url={row.url} />
                     <div className="mt-0.5 text-xs text-muted">{row.team}</div>
                   </td>
                   <td className="py-3 pr-3">
@@ -76,6 +75,9 @@ export default async function OkrsPage() {
       )}
 
       <p className="mt-8 max-w-2xl text-sm text-muted">
+        {data.config.rules.okrs.measure === "points"
+          ? "Done is weighed by story points: each child item counts its points, and one with no points counts as 1. "
+          : "Done counts child items, each the same. "}
         The flag and the owner&apos;s call sit side by side and are never merged. The owner&apos;s call comes from a label on the objective that starts with{" "}
         <span className="mono">{data.config.fields.owner_call || "okr-"}</span>, like okr-on-track.
       </p>

@@ -28,7 +28,9 @@ name does that job.
 ## OKRs: which objectives have fallen behind, and for how long?
 
 One row per objective (an epic that has a start and due date). The bar is
-the same as on Teams: work done against time passed. An objective is flagged
+the same as on Teams: work done against time passed. Work done is weighed by
+story points, and an item with no points counts as 1; the screen's footnote
+says which way it's counting. An objective is flagged
 Watch or At risk only after it has been behind for **two weekly checks in a
 row**, so one slow week doesn't raise an alarm. The owner's call, read from a
 label such as `okr-on-track`, sits in its own column so the reader can compare
@@ -44,9 +46,34 @@ a flag is due for removal 30 days after its feature reached GA.
 ## Decisions: what is waiting on someone's call?
 
 Every open item with a decision label, longest wait first, with its team, its
-status and how long it has waited. Items that touch more than one team are
+status and **Open for**: the days since the item was created in Jira (Jira
+doesn't say when a label was added without reading each item's history, so
+the created date is the honest stand-in). One open a week or more is bold
+with a ▲. Items that touch more than one team are
 marked. When nothing is waiting, the screen says so and names the labels that
 put an item here, so a new user knows how to use it.
+
+## On every screen
+
+- **Item names open Jira.** When the Jira address is set, each item's key and
+  name is a link to it in Jira, opened in a new tab. In demo mode there's no
+  address, so names are plain text.
+- **Last updated.** The top of each screen says when the data was read from
+  Jira, in the team's time zone. In demo mode it says it's saved demo data.
+
+## Team filter
+
+Open issues has a **Team** choice so a team lead can see only their own
+items. The team sits in the address (`/?team=Keel%20Integrations`), so a
+filtered view can be shared as a link. The default is all teams, and "No
+team" appears when some items have none. The counts, the brief and Copy as
+text all follow the filter.
+
+## No team, explained
+
+On the Setup check, "No team" has a small **i** beside it. Hover, tab to it or
+tap it to read: no team set in Jira, or a team name that isn't in the
+settings. It works with no script, so it's allowed by the security policy.
 
 ## Copy as text
 

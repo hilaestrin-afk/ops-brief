@@ -77,11 +77,11 @@ describe("the plan's worked examples on Keel", () => {
     expect(result.sprints.every((s) => s.closed.length === 0 && s.callout === null)).toBe(true);
   });
 
-  it("has KAN-6 on track: 2 of 6 Done (33%) with 25% of the time passed", () => {
+  it("has KAN-6 on track: 11 of 37 story points Done (30%) with 25% of the time passed", () => {
     const kan6 = result.okrs.find((o) => o.key === "KAN-6");
     expect(kan6?.level).toBe("on_track");
-    expect(kan6?.today).toMatchObject({ done: 2, total: 6 });
-    expect(Math.round(kan6?.today?.donePct ?? 0)).toBe(33);
+    expect(kan6?.today).toMatchObject({ unit: "points", done: 11, total: 37 });
+    expect(Math.round(kan6?.today?.donePct ?? 0)).toBe(30);
     expect(Math.round(kan6?.today?.timePct ?? 0)).toBe(25);
   });
 

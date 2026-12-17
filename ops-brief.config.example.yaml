@@ -33,6 +33,7 @@ fields:
   start_date: Start date   # field names, looked up by name on your site
   due_date: Due date
   owner_call: ""           # where an objective's owner says On track / At risk / Off track
+  story_points: ""         # empty looks for "Story Points" or "Story point estimate"
 
 # Which labels and statuses mean what. Change these to your teams' words.
 signals:

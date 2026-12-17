@@ -1,6 +1,6 @@
 /** Decisions: open items waiting on a decision, the longest wait first. */
 import type { Metadata } from "next";
-import { ItemKey, ScreenNotice, ScreenTop, TH } from "@/components/ui";
+import { ItemName, ScreenNotice, ScreenTop, TH } from "@/components/ui";
 import { loadScreen } from "@/data/screen-data";
 import { buildDecisionsView } from "@/views/screens";
 
@@ -41,7 +41,7 @@ export default async function DecisionsPage() {
                   Status
                 </th>
                 <th scope="col" className={`${TH} pr-0 text-right`}>
-                  Waiting
+                  Open for
                 </th>
               </tr>
             </thead>
@@ -49,14 +49,17 @@ export default async function DecisionsPage() {
               {view.rows.map((row) => (
                 <tr key={row.key} className="border-b border-line align-top">
                   <td className="py-3 pr-3">
-                    <ItemKey keyText={row.key} url={row.url} />
-                    <div className="mt-0.5">{row.summary}</div>
+                    <ItemName keyText={row.key} summary={row.summary} url={row.url} />
                     <div className="mt-0.5 text-xs text-muted md:hidden">{row.team}</div>
                     {row.crossTeam && <div className="mono mt-1 text-xs text-muted">Also a cross-team dependency</div>}
                   </td>
                   <td className="hidden py-3 pr-3 md:table-cell">{row.team}</td>
                   <td className="py-3 pr-3">{row.status}</td>
-                  <td className="mono py-3 text-right text-xs">{row.waiting}</td>
+                  <td className={`mono py-3 text-right text-xs ${row.old ? "font-semibold" : ""}`} data-old={row.old || undefined}>
+                    {row.old && <span aria-hidden="true">▲ </span>}
+                    {row.waiting}
+                    {row.old && <span className="sr-only"> (a week or more)</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -65,7 +68,8 @@ export default async function DecisionsPage() {
       )}
 
       <p className="mt-8 max-w-2xl text-sm text-muted">
-        An item is listed here while it is open and carries the label <span className="mono">{labels}</span>.
+        An item is listed here while it is open and carries the label <span className="mono">{labels}</span>. &ldquo;Open for&rdquo;
+        counts days since the item was created in Jira, and ▲ marks one open a week or more.
       </p>
     </main>
   );

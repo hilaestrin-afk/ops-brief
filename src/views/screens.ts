@@ -230,6 +230,8 @@ export function buildRolloutsView(result: RulesResult, items: WorkItem[], config
 export interface DecisionRow extends ItemRef {
   status: string;
   waiting: string;
+  /** Open a week or more. */
+  old: boolean;
   /** Also a cross-team dependency. */
   crossTeam: boolean;
 }
@@ -242,8 +244,11 @@ export interface DecisionsView {
   labels: string[];
 }
 
+/** A decision open this many days or more is marked, so old ones stand out. */
+export const OLD_DECISION_DAYS = 7;
+
 export function waitingText(days: number): string {
-  return days === 0 ? "Raised today" : `Waiting ${plural(days, "day")}`;
+  return days === 0 ? "Opened today" : `Open ${plural(days, "day")}`;
 }
 
 export function buildDecisionsView(result: RulesResult, config: OpsBriefConfig): DecisionsView {
@@ -253,6 +258,7 @@ export function buildDecisionsView(result: RulesResult, config: OpsBriefConfig):
     ...ref(d.item, site),
     status: d.item.status,
     waiting: waitingText(d.waitingDays),
+    old: d.waitingDays >= OLD_DECISION_DAYS,
     crossTeam: cross.has(d.item.key),
   }));
   return {

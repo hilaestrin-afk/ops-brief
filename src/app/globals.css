@@ -348,3 +348,83 @@ summary {
   color: var(--ob-fg);
   font-size: 32px;
 }
+
+/* Info icon: a small "i" beside a label. Hover or focus shows the text; a tap
+   or Enter keeps it open (it's a <details>, so no script is needed). */
+.info-tip {
+  position: relative;
+  display: inline-block;
+}
+.info-icon {
+  display: inline-flex;
+  width: 1.1rem;
+  height: 1.1rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ob-fg);
+  border-radius: 999px;
+  color: var(--ob-fg);
+  font-size: 11px;
+  line-height: 1;
+  cursor: help;
+  list-style: none;
+}
+.info-icon::-webkit-details-marker {
+  display: none;
+}
+.info-icon:focus-visible {
+  outline: 2px solid var(--ob-fg);
+  outline-offset: 2px;
+}
+.info-text {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 16rem;
+  padding: 8px 10px;
+  border: 1px solid var(--ob-fg);
+  border-radius: var(--radius-sm);
+  background: var(--ob-bg);
+  color: var(--ob-fg);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.info-tip[open] .info-text,
+.info-tip:hover .info-text,
+.info-tip:focus-within .info-text {
+  display: block;
+}
+
+/* An item's key and name, as one link into Jira when the address is set. */
+.item-link {
+  color: inherit;
+  text-decoration: none;
+}
+.item-link:hover span,
+.item-link:focus-visible span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.item-link .mono {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.item-link:focus-visible {
+  outline: 2px solid var(--ob-fg);
+  outline-offset: 2px;
+}
+
+/* The team picker on Open issues. */
+.select {
+  border: 1px solid var(--ob-fg);
+  border-radius: var(--radius-sm);
+  background: var(--ob-bg);
+  color: var(--ob-fg);
+  padding: 4px 8px;
+}
+.select:focus-visible {
+  outline: 2px solid var(--ob-fg);
+  outline-offset: 2px;
+}

@@ -114,8 +114,8 @@ describe("Decisions", () => {
   it("lists the open items waiting on a decision", () => {
     expect(view.headline).toBe("2 decisions waiting");
     expect(view.rows.map((r) => [r.key, r.waiting, r.crossTeam])).toEqual([
-      ["KAN-61", "Raised today", true],
-      ["KAN-68", "Raised today", false],
+      ["KAN-61", "Opened today", true],
+      ["KAN-68", "Opened today", false],
     ]);
   });
 
@@ -127,7 +127,18 @@ describe("Decisions", () => {
   });
 
   it("words the wait in days", () => {
-    expect([waitingText(0), waitingText(1), waitingText(9)]).toEqual(["Raised today", "Waiting 1 day", "Waiting 9 days"]);
+    expect([waitingText(0), waitingText(1), waitingText(9)]).toEqual(["Opened today", "Open 1 day", "Open 9 days"]);
+  });
+
+  it("marks a decision open a week or more, so old ones stand out", () => {
+    const cfg = testConfig();
+    const mk = (key: string, created: string) => item(key, { labels: ["decision-needed"], created });
+    const items = [mk("D-1", "2026-12-15T09:00:00Z"), mk("D-2", "2026-12-10T09:00:00Z")];
+    const r = runRules({ items, history: [], config: cfg, now: noon("2026-12-17") });
+    expect(buildDecisionsView(r, cfg).rows.map((x) => [x.key, x.waiting, x.old])).toEqual([
+      ["D-2", "Open 7 days", true],
+      ["D-1", "Open 2 days", false],
+    ]);
   });
 });
 

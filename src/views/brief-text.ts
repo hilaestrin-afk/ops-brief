@@ -10,7 +10,7 @@ import type { OpsBriefConfig } from "../config/schema";
 
 export function briefAsText(view: OpenIssuesView, result: RulesResult, config: OpsBriefConfig, asOf: string): string {
   const lines: string[] = [];
-  lines.push(`${view.title} · ${asOf}`);
+  lines.push(view.team !== null ? `${view.title} · ${view.team} · ${asOf}` : `${view.title} · ${asOf}`);
   lines.push(`${view.headline.count} ${view.headline.rest}. ${view.subline}`);
   lines.push("");
 

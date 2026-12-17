@@ -1,6 +1,6 @@
 /** Rollouts: items by release phase, and feature flags whose cleanup is past due. */
 import type { Metadata } from "next";
-import { ItemKey, ScreenNotice, ScreenTop, TH } from "@/components/ui";
+import { ItemName, ScreenNotice, ScreenTop, TH } from "@/components/ui";
 import { loadScreen } from "@/data/screen-data";
 import { buildRolloutsView } from "@/views/screens";
 
@@ -33,8 +33,7 @@ export default async function RolloutsPage() {
                 <ul className="mt-3 text-sm">
                   {p.items.map((item) => (
                     <li key={item.key} className="border-t border-line py-2">
-                      <ItemKey keyText={item.key} url={item.url} />
-                      <div>{item.summary}</div>
+                      <ItemName keyText={item.key} summary={item.summary} url={item.url} />
                       <div className="text-xs text-muted">{item.team}</div>
                     </li>
                   ))}
@@ -89,8 +88,7 @@ export default async function RolloutsPage() {
                 {view.overdue.map((row) => (
                   <tr key={row.key} className="border-b border-line align-top">
                     <td className="py-3 pr-3">
-                      <ItemKey keyText={row.key} url={row.url} />
-                      <div>{row.summary}</div>
+                      <ItemName keyText={row.key} summary={row.summary} url={row.url} />
                     </td>
                     <td className="py-3 pr-3">{row.team}</td>
                     <td className="py-3 pr-3">{row.reason}</td>

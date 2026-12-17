@@ -18,7 +18,7 @@ jira:
   history_days: 90                           # how far back finished items count as team history
 
 teams:
-  source: field            # field, component or label
+  source: field            # field, component, label or project (one team per project)
   field: Team              # the Jira field name, when source is field
   label_prefix: team-      # e.g. team-payments, when source is label
   list: []                 # optional: the only team names to show

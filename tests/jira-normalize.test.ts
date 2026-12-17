@@ -36,6 +36,13 @@ const base = {
 };
 
 describe("turning a Jira issue into a work item", () => {
+  it("with teams.source project, each project key is one team", () => {
+    const byProject = parseConfig("jira: { projects: [OB, MY_APP] }\nteams: { source: project }");
+    const { map: m } = mapFields(KEEL_FIELDS, byProject);
+    expect(normalizeIssue({ key: "OB-12", fields: base }, m, byProject).team).toBe("OB");
+    expect(normalizeIssue({ key: "MY_APP-7", fields: base }, m, byProject).team).toBe("MY_APP");
+  });
+
   it("keeps only what the rules use", () => {
     const item = normalizeIssue({ key: "PAY-1", fields: base }, map, config);
     expect(item).toMatchObject({

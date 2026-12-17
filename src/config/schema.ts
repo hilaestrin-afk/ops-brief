@@ -47,8 +47,11 @@ const jiraSchema = z.strictObject({
 });
 
 const teamsSchema = z.strictObject({
-  /** Where an item's team comes from. */
-  source: z.enum(["field", "component", "label"]).default("field"),
+  /**
+   * Where an item's team comes from: a Jira field, the first component, a
+   * label like team-payments, or the project (each project key is one team).
+   */
+  source: z.enum(["field", "component", "label", "project"]).default("field"),
   /** The Jira field name to read when source is "field". */
   field: z.string().default("Team"),
   /** The label prefix to read when source is "label", e.g. team-payments. */

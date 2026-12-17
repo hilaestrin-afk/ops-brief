@@ -30,8 +30,21 @@ The workflows only have read access to the code, and they have no Jira login:
 tests run on the demo snapshot.
 
 A third job, "Browser tests, light and dark", opens every screen in Chromium
-in both colour modes. It isn't a required check yet, so a flaky browser can't
-block a merge while it settles in.
+in both colour modes, and runs the [accessibility checks](accessibility.md).
+It isn't a required check yet, so a flaky browser can't block a merge while
+it settles in.
+
+A fourth job, "Docker image runs read-only", builds the image and starts it
+the way the docs say to run it: read-only file system, no Linux capabilities,
+no privilege escalation. It opens every screen, and checks that the app isn't
+running as root and can't write to its own folder.
+
+## Releases and the Scorecard
+
+Pushing a version tag runs the release workflow: a signed Docker image with
+an SBOM and a build attestation ([releases](releases.md)). The OpenSSF
+Scorecard workflow grades the project's security habits on every push to
+`main` and weekly. Dependabot also watches the Docker base image.
 
 ## Security headers
 

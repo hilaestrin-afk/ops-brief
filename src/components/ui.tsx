@@ -109,14 +109,18 @@ export const TH = "mono py-2 pr-3 text-xs font-semibold uppercase tracking-wides
  */
 export function InfoTip({ label, text }: { label: string; text: string }) {
   return (
-    <details className="info-tip">
-      <summary aria-label={`What ${label} means`} className="info-icon mono">
-        i
-      </summary>
+    // The text sits next to the toggle, not inside it, so screen readers read
+    // it as a note. Hover or focus shows it; a tap or Enter keeps it open.
+    <span className="info-tip">
+      <details>
+        <summary aria-label={`What ${label} means`} className="info-icon mono">
+          i
+        </summary>
+      </details>
       <span role="note" className="info-text normal-case tracking-normal">
         {text}
       </span>
-    </details>
+    </span>
   );
 }
 
@@ -151,7 +155,8 @@ export function UpdatedAt({ at, timeZone, demo }: { at: string; timeZone: string
  */
 export function TeamFilter({ choices, team }: { choices: TeamChoice[]; team: string | null }) {
   return (
-    <form method="get" action="/" className="flex flex-wrap items-center gap-2" aria-label="Filter by team">
+    // Keyed by team so the choice resets when "Show all teams" moves on without a reload.
+    <form key={team ?? "all"} method="get" action="/" className="flex flex-wrap items-center gap-2" aria-label="Filter by team">
       <label htmlFor="team" className="mono text-xs uppercase tracking-widest text-muted">
         Team
       </label>

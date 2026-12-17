@@ -391,7 +391,10 @@ summary {
   font-size: 13px;
   line-height: 1.4;
 }
-.info-tip[open] .info-text,
+.info-tip details {
+  display: inline;
+}
+.info-tip details[open] + .info-text,
 .info-tip:hover .info-text,
 .info-tip:focus-within .info-text {
   display: block;

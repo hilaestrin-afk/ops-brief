@@ -241,3 +241,30 @@ summary {
 .skip-link:focus {
   top: 8px;
 }
+
+/* The bar at the top of every screen. The screen you are on is ink on lime,
+   like the headline number, and is also marked for screen readers. */
+.site-header {
+  border-bottom: 1px solid var(--ob-fg);
+  background: var(--ob-bg);
+}
+.site-name {
+  color: var(--ob-fg);
+  text-decoration: none;
+}
+.site-name:hover,
+.nav-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.nav-link {
+  display: inline-block;
+  padding: 4px 6px;
+  color: var(--ob-muted);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.nav-link[aria-current="page"] {
+  background: var(--ob-lime);
+  color: var(--ob-ink);
+}

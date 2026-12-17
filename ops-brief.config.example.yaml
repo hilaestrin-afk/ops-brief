@@ -1,0 +1,98 @@
+# Ops Brief settings
+#
+# Copy this file to ops-brief.config.yaml and change only what's different
+# for your company. Every setting has a default, so a short file is fine.
+#
+# Secrets never go here. Set the Jira login as environment variables:
+#   JIRA_EMAIL      the email of a view-only Jira user
+#   JIRA_API_TOKEN  that user's API token
+# With neither set, Ops Brief runs in demo mode on the saved Keel snapshot.
+
+title: Ops Brief
+
+jira:
+  site: https://your-company.atlassian.net   # your Jira Cloud address
+  projects: [KAN]                            # project keys to read
+  extra_filter: ""                           # optional JQL to narrow it, e.g. component != Legacy
+  history_days: 90                           # how far back finished items count as team history
+
+teams:
+  source: field            # field, component or label
+  field: Team              # the Jira field name, when source is field
+  label_prefix: team-      # e.g. team-payments, when source is label
+  list: []                 # optional: the only team names to show
+
+sprints:
+  source: auto             # auto = real Jira sprints if the board has them, else sprint labels
+  label_prefix: sprint-
+  dates:                   # needed only when sprints come from labels
+    - { label: sprint-1, start: 2026-12-10, end: 2026-12-23 }
+
+fields:
+  start_date: Start date   # field names, looked up by name on your site
+  due_date: Due date
+  owner_call: ""           # where an objective's owner says On track / At risk / Off track
+
+# Which labels and statuses mean what. Change these to your teams' words.
+signals:
+  escalation:
+    labels: [escalation]
+    min_conditions: 2      # without the label, raised when 2+ of: top priority, blocked by
+                           # another team, a fixed outside date, 3+ items waiting on it
+    waiting_on_count: 3
+    top_priorities: [Highest]
+  blocked:
+    labels: [blocked, blocks-rollout]
+    statuses: [Blocked]
+    note_after_days: 3
+    escalate_after_days: 5
+  cross_team:
+    labels: [cross-team]
+    min_dependencies: 2
+  decision_needed:
+    labels: [decision-needed]
+  customer_impact:         # moves a flagged item up the list
+    labels: [customer-reported, early-adopter-feedback]
+
+# The numbers behind each flag. See docs/business-rules.md for why.
+rules:
+  at_risk:
+    due_within_days: 7     # overdue, or due this soon and not started
+  stuck:
+    watch_percentile: 70   # open longer than 70% of the team's finished items took
+    stuck_percentile: 85
+    min_history: 20        # below this many finished items, use fallback_days instead
+    fallback_days: 7
+    in_review_days: 5
+    in_review_statuses: [In Review]
+  brief:
+    max_flags_per_team: 3
+    order: [escalation, blocked, at_risk, stuck, watch]
+  sprint_health:
+    measure: items         # items or points
+    behind_points: 20
+    on_track_min: 80
+    on_track_max: 115
+    concern_below: 65
+    trend_sprints: 3
+  okrs:
+    objective_type: Epic
+    at_risk_points: 15
+    watch_points: 10
+    weeks_behind: 2
+  rollouts:
+    phases:
+      - { label: phase-testing, name: Testing }
+      - { label: phase-internal-release, name: Internal release }
+      - { label: phase-early-adopters, name: Early adopters }
+      - { label: phase-ga, name: GA }
+      - { label: phase-ga-with-exceptions, name: GA with exceptions }
+    flag_labels: [feature-flag]
+    cleanup_labels: [stale-flag-cleanup]
+    cleanup_due_days: 30
+
+# Kept empty for later features, so your file keeps working when they arrive.
+digest: {}
+ai: {}
+history: {}
+login: {}

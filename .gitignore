@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+# Secrets live only in environment variables, never in files in this repo.
+.env
+.env.*
+!.env.example
+.DS_Store

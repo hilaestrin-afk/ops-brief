@@ -1,0 +1,108 @@
+/*
+ * Ops Brief design tokens.
+ * One place for colour, type, spacing and corners. Components use these
+ * names, never raw hex values, so a company can re-skin the app here.
+ * See docs/design-tokens.md for the reasons behind each choice.
+ */
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource-variable/archivo/wdth.css";
+
+:root {
+  /* Base colours */
+  --ob-paper: #f2eee4;
+  --ob-ink: #16151a;
+  --ob-lime: #c9f24d;   /* accent: fills and marks only, never text on a light background */
+  --ob-rust: #b8461a;   /* blocked */
+  --ob-amber: #f2b33d;  /* at risk (fill only, with ink text) */
+
+  /* Roles: what the screens use. Light theme is ink on paper. */
+  --ob-bg: var(--ob-paper);
+  --ob-fg: var(--ob-ink);
+  --ob-muted: color-mix(in oklab, var(--ob-ink) 64%, var(--ob-paper));
+  --ob-line: color-mix(in oklab, var(--ob-ink) 22%, var(--ob-paper));
+  --ob-surface: color-mix(in oklab, var(--ob-ink) 4%, var(--ob-paper));
+  --ob-accent: var(--ob-lime);
+  --ob-accent-fg: var(--ob-ink);
+
+  /* Status: shape + word + colour, so colour is never the only signal */
+  --ob-status-escalation-bg: var(--ob-ink);
+  --ob-status-escalation-fg: var(--ob-lime);
+  --ob-status-blocked: var(--ob-rust);
+  --ob-status-at-risk: var(--ob-amber);
+  --ob-status-watch: var(--ob-fg);
+  --ob-status-on-track: var(--ob-fg);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Dark theme swaps paper and ink. */
+    --ob-bg: var(--ob-ink);
+    --ob-fg: var(--ob-paper);
+    --ob-muted: color-mix(in oklab, var(--ob-paper) 66%, var(--ob-ink));
+    --ob-line: color-mix(in oklab, var(--ob-paper) 22%, var(--ob-ink));
+    --ob-surface: color-mix(in oklab, var(--ob-paper) 6%, var(--ob-ink));
+    --ob-status-escalation-bg: var(--ob-lime);
+    --ob-status-escalation-fg: var(--ob-ink);
+    --ob-status-blocked: #e07a4f; /* rust lifted for contrast on ink */
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--ob-bg);
+  --color-fg: var(--ob-fg);
+  --color-muted: var(--ob-muted);
+  --color-line: var(--ob-line);
+  --color-surface: var(--ob-surface);
+  --color-accent: var(--ob-accent);
+  --color-accent-fg: var(--ob-accent-fg);
+  --color-blocked: var(--ob-status-blocked);
+  --color-at-risk: var(--ob-status-at-risk);
+
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Type sizes, 12 to 24px */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+
+  /* Corners, 4 to 6px with thin ink borders */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Spacing steps of 4px: 1 = 4px, 2 = 8px, 3 = 12px, 4 = 16px, 6 = 24px, 8 = 32px */
+  --spacing: 4px;
+}
+
+html {
+  background: var(--ob-bg);
+  color: var(--ob-fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+}
+
+/* Headings use Archivo's wide cut. */
+h1, h2, h3 {
+  font-stretch: 125%;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Numbers, labels and Jira keys use the mono face, with even-width digits. */
+.mono, code, kbd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ob-fg);
+  outline-offset: 2px;
+}

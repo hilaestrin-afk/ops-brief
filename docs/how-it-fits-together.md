@@ -1,0 +1,37 @@
+# How the parts fit together
+
+Ops Brief has three parts, and each has one job.
+
+1. **Jira reader** (Day 2). Asks Jira for the items in your projects and keeps
+   only the few fields Ops Brief uses. It runs only on the server and only reads.
+2. **Rules** (Day 3). Plain functions: they take the items and today's date and
+   return flags, each with its reason. They never talk to Jira, which is why
+   they're easy to test.
+3. **Screens** (Days 4 and 5). Show the flags: Open issues, Teams, OKRs,
+   Rollouts and Decisions.
+
+Everything in between uses one small record per Jira item, called a
+`WorkItem` (see `src/domain/types.ts`). The reader produces it, the rules read
+it, the screens show it. The demo snapshot is a saved list of the same records,
+so the rules and screens can't tell demo from live.
+
+## Live or demo
+
+`src/data/mode.ts` decides:
+
+| JIRA_EMAIL and JIRA_API_TOKEN | Result |
+| --- | --- |
+| both set | reads Jira live |
+| neither set | demo mode on the saved Keel snapshot |
+| only one set | stops and says which one is missing |
+
+## What's in the repo today (Day 1)
+
+| Folder or file | What it is |
+| --- | --- |
+| `src/config/` | the settings file's shape and its error messages |
+| `src/demo/` | the Keel snapshot and the Keel settings |
+| `src/domain/types.ts` | the `WorkItem` record |
+| `src/app/` | the app's pages and the design tokens (`globals.css`) |
+| `tests/` | checks that run on every change |
+| `.github/` | the automatic checks (CI, CodeQL, Dependabot) |

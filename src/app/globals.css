@@ -268,3 +268,83 @@ summary {
   background: var(--ob-lime);
   color: var(--ob-ink);
 }
+
+/* Progress bars: ink fill on a faint track, a tick for the time passed, and
+   lime only for the one bar to notice. Lengths are SVG attributes, because
+   the security policy blocks inline styles. */
+.bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 3px 0;
+  overflow: visible;
+}
+.bar-track {
+  fill: var(--ob-line);
+}
+.bar-fill {
+  fill: var(--ob-fg);
+}
+.bar[data-notice="true"] .bar-fill {
+  fill: var(--ob-lime);
+}
+.bar[data-notice="true"] .bar-track {
+  stroke: var(--ob-fg);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.bar-time {
+  stroke: var(--ob-fg);
+  stroke-width: 2px;
+}
+
+/* The key under a set of bars. */
+.legend-fill,
+.legend-time,
+.legend-notice {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.legend-fill,
+.legend-notice {
+  width: 14px;
+  height: 8px;
+  background: var(--ob-fg);
+}
+.legend-notice {
+  background: var(--ob-lime);
+  outline: 1px solid var(--ob-fg);
+}
+.legend-time {
+  width: 2px;
+  height: 14px;
+  background: var(--ob-fg);
+}
+
+/* Release phases, left to right in rollout order. */
+.phases {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .phases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .phases {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.phase {
+  border: 1px solid var(--ob-fg);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  background: var(--ob-surface);
+}
+.phase-count {
+  color: var(--ob-fg);
+  font-size: 32px;
+}

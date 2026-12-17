@@ -1,7 +1,7 @@
 /**
  * The screens in the top bar, in order. Every screen shows this bar, so there
- * is always a way back to the home screen (Open issues). New screens (Teams,
- * OKRs, Rollouts, Decisions) get a line here when they ship.
+ * is always a way back to the home screen (Open issues). A new screen gets a
+ * line here, and a test fails if one is missing.
  */
 export type NavLink = { href: string; label: string };
 
@@ -9,6 +9,10 @@ export const HOME_HREF = "/";
 
 export const NAV_LINKS: readonly NavLink[] = [
   { href: HOME_HREF, label: "Open issues" },
+  { href: "/teams", label: "Teams" },
+  { href: "/okrs", label: "OKRs" },
+  { href: "/rollouts", label: "Rollouts" },
+  { href: "/decisions", label: "Decisions" },
   { href: "/setup", label: "Setup check" },
 ];
 

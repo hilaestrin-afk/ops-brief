@@ -10,6 +10,8 @@ export const statusStyles = {
   stuck: { mark: "●", word: "Stuck", tone: "watch" },
   watch: { mark: "○", word: "Watch", tone: "watch" },
   on_track: { mark: "✓", word: "On track", tone: "on-track" },
+  /** Sprint health only: a team that missed its plan in each of the last few sprints. */
+  concern: { mark: "▼", word: "Concern", tone: "blocked" },
 } as const;
 
 export type FlagLevel = keyof typeof statusStyles;

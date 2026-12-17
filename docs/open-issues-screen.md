@@ -15,8 +15,10 @@ week, and why?
    team, the reason it's here and its due date. Most urgent first. Other flags
    on the same item show under the reason ("Also: Blocked"), and customer
    impact is marked. Up to 3 per team; the rest sit under "Show all".
-5. **The footer.** More screens are coming, and links to the setup check, the
-   code and the rules.
+5. **Copy as text.** Under the headline, a button copies the whole brief as
+   plain text for Slack or email. [More](screens.md#copy-as-text).
+6. **The footer.** A reminder that Ops Brief only reads Jira, and links to the
+   setup check, the code and the rules.
 
 Every item key links to the item in Jira, in a new tab, once the settings
 have a Jira address. In demo mode there's no address, so keys are plain text.

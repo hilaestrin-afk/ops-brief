@@ -14,7 +14,11 @@ import { getBriefData, type BriefData } from "@/data/source";
 import { JiraError } from "@/jira/http";
 import { staleMessage } from "@/jira/sync";
 import { runRules } from "@/rules";
+import { CopyText } from "@/components/copy-text";
+import { ItemKey } from "@/components/ui";
+import { briefAsText } from "@/views/brief-text";
 import { buildOpenIssuesView, type AttentionRow, type OpenIssuesView, type WeekCount } from "@/views/open-issues";
+import { asOfDate } from "@/views/screens";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Open issues · Ops Brief" };
@@ -52,15 +56,6 @@ function Notice({ title, lines, setupLink = false }: { title: string; lines: str
   );
 }
 
-function ItemKey({ keyText, url }: { keyText: string; url: string | null }) {
-  if (!url) return <span className="mono text-xs">{keyText}</span>;
-  return (
-    <a href={url} className="mono text-xs underline underline-offset-4" rel="noreferrer noopener" target="_blank">
-      {keyText}
-      <span className="sr-only"> (opens Jira in a new tab)</span>
-    </a>
-  );
-}
 
 function FlagBadge({ row }: { row: AttentionRow }) {
   return (
@@ -152,10 +147,10 @@ function WeekNumber({ count }: { count: WeekCount }) {
   );
 }
 
-function Brief({ view, data, now, note }: { view: OpenIssuesView; data: BriefData; now: Date; note: RefreshNote | null }) {
+function Brief({ view, data, now, note, text }: { view: OpenIssuesView; data: BriefData; now: Date; note: RefreshNote | null; text: string }) {
   const tz = data.config.time_zone;
   const synced = new Date(data.takenAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
-  const asOf = now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: tz });
+  const asOf = asOfDate(now, tz);
   const notice = data.stale
     ? staleMessage(data.stale, tz)
     : note === "done" && data.mode === "demo"
@@ -192,6 +187,9 @@ function Brief({ view, data, now, note }: { view: OpenIssuesView; data: BriefDat
         <span className="highlight mono">{view.headline.count}</span> {view.headline.rest}
       </h1>
       <p className="mt-3 max-w-2xl text-muted">{view.subline}</p>
+      <div className="mt-4">
+        <CopyText text={text} />
+      </div>
 
       <dl className="strip mt-8">
         {view.strip.map((n) => (
@@ -242,10 +240,7 @@ function Brief({ view, data, now, note }: { view: OpenIssuesView; data: BriefDat
       </section>
 
       <footer className="mt-12 border-t border-fg pt-4 text-sm text-muted">
-        <p>
-          More screens are coming: Teams, OKRs, Rollouts and Decisions. Ops Brief only reads Jira and never changes
-          anything there.
-        </p>
+        <p>Ops Brief only reads Jira and never changes anything there.</p>
         <p className="mt-2">
           <Link href="/setup" className="underline underline-offset-4">
             Setup check
@@ -284,5 +279,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const now = data.mode === "demo" ? new Date(data.takenAt) : new Date();
   const result = runRules({ items: data.items, history: data.history, config: data.config, now });
   const view = buildOpenIssuesView(result, data.items, data.config);
-  return <Brief view={view} data={data} now={now} note={note} />;
+  const text = briefAsText(view, result, data.config, asOfDate(now, data.config.time_zone));
+  return <Brief view={view} data={data} now={now} note={note} text={text} />;
 }

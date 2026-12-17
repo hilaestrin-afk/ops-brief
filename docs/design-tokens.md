@@ -29,6 +29,7 @@ colour-blind readers.
 | Stuck | ● | filled dot |
 | Watch | ○ | outline |
 | On track | ✓ | plain |
+| Concern (team sprints) | ▼ | rust |
 
 (`src/design/status.ts`)
 

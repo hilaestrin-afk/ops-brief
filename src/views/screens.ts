@@ -95,10 +95,12 @@ export function buildTeamsView(result: RulesResult): TeamsView {
   const sprintName = result.sprints.find((s) => s.current)?.current?.sprint;
   return {
     headline:
-      rows.length === 0
+      rows.length === 0 || (!sprintName && watching === 0)
         ? "No team has a sprint yet"
         : watching === 0
-          ? `All ${plural(rows.length, "team")} are on track`
+          ? rows.length === 1
+            ? "The one team is on track"
+            : `All ${plural(rows.length, "team")} are on track`
           : `${watching} of ${plural(rows.length, "team")} ${watching === 1 ? "is" : "are"} behind`,
     subline: sprintName
       ? `Work done against time passed in ${sprintName}. More than 20 points behind is Watch, an early warning, not a verdict.`

@@ -15,7 +15,16 @@ security advisory and credit you if you'd like.
 
 ## Supported versions
 
-Only the latest release on `main` gets security fixes.
+Only the latest release gets security fixes.
+
+## How fast fixes land
+
+- **Critical or high:** a fix or a safe workaround within 7 days of a
+  confirmed report or a published advisory for a library we use.
+- **Everything else:** in the weekly Dependabot round, or the next release.
+
+CI fails on any library with a known high or critical vulnerability, so
+these can't be merged in.
 
 ## How Ops Brief protects your data
 
@@ -29,9 +38,17 @@ Only the latest release on `main` gets security fixes.
   comments or attachments.
 - **No third parties.** Fonts ship with the app. There are no analytics,
   trackers or outside scripts, and a strict Content Security Policy blocks them.
-- **Checked on every change.** CI runs the tests, CodeQL code scanning and
-  `npm audit`. Dependabot proposes updates to libraries and GitHub Actions.
-- **Built to a standard.** The design follows OWASP ASVS Level 2.
+- **Checked on every change.** CI runs the tests, CodeQL code scanning,
+  `npm audit`, browser and accessibility tests, and starts the Docker image
+  locked down. Dependabot proposes updates to libraries, GitHub Actions and
+  the base image. The OpenSSF Scorecard grades the project weekly.
+- **Locked-down container.** The image runs as a non-root user on a
+  read-only file system ([run with Docker](docs/run-with-docker.md)).
+- **Signed releases.** Each release image is signed with Sigstore and ships an
+  SBOM and a build attestation ([how to check](docs/releases.md)).
+- **Built to a standard.** Checked against OWASP ASVS 5.0 Level 2, item by
+  item: [where it stands](docs/asvs-level-2.md). One-page summary:
+  [security at a glance](docs/security-overview.md).
 
 ## Important: Ops Brief has no login yet
 

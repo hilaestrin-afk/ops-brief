@@ -45,8 +45,8 @@ A first pass, on Dec 17, 2026:
   screen readers.
 - The page follows the system's light or dark setting.
 
-Still to check: a screen reader run-through and the browser tests (OB-38,
-Day 5).
+The browser tests and the [accessibility checks](accessibility.md) run on
+every change. A hands-on run-through with a screen reader is still to do.
 
 ## Where the code is
 

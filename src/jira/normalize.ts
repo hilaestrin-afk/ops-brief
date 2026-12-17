@@ -34,8 +34,10 @@ function textOf(value: unknown): string | null {
   return str(value);
 }
 
-function teamOf(fields: Json, map: FieldMap, config: OpsBriefConfig, labels: string[]): string | null {
+function teamOf(key: string, fields: Json, map: FieldMap, config: OpsBriefConfig, labels: string[]): string | null {
   let team: string | null = null;
+  // One team per project: the project key is the part of the item key before the dash.
+  if (config.teams.source === "project") team = key.slice(0, key.lastIndexOf("-")) || null;
   if (config.teams.source === "field" && map.team) team = textOf(fields[map.team]);
   if (config.teams.source === "component") team = textOf(fields.components);
   if (config.teams.source === "label") {
@@ -99,7 +101,7 @@ export function normalizeIssue(raw: RawIssue, map: FieldMap, config: OpsBriefCon
     priority: textOf(f.priority),
     labels,
     parent: isObj(f.parent) ? str(f.parent.key) : null,
-    team: teamOf(f, map, config, labels),
+    team: teamOf(raw.key, f, map, config, labels),
     startDate: map.startDate ? dateOnly(f[map.startDate]) : null,
     dueDate: map.dueDate ? dateOnly(f[map.dueDate]) : null,
     created: str(f.created) ?? "",

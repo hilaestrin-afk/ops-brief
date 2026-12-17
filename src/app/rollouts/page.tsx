@@ -68,7 +68,7 @@ export default async function RolloutsPage() {
             long.
           </p>
         ) : (
-          <div className="mt-2 overflow-x-auto">
+          <div className="relative mt-2 overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <caption className="sr-only">Feature flag cleanups past due, the longest overdue first</caption>
               <thead>

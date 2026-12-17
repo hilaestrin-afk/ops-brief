@@ -20,7 +20,7 @@ export default async function OkrsPage() {
       {view.rows.length === 0 ? (
         <p className="mt-8">There are no open objectives in Jira yet.</p>
       ) : (
-        <div className="mt-8 overflow-x-auto">
+        <div className="relative mt-8 overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">Objectives, flagged ones first</caption>
             <thead>

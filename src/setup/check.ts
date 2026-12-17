@@ -97,21 +97,30 @@ function summarize(
   const lines: CheckLine[] = [connection, permissions];
   lines.push(
     analysis.itemCount > 0
-      ? { level: "ok", text: `Read ${analysis.itemCount} items across ${analysis.teamCount} teams.` }
+      ? { level: "ok", text: `Read ${analysis.itemCount} items across ${analysis.teamCount} ${analysis.teamCount === 1 ? "team" : "teams"}.` }
       : { level: "fail", text: "The search matched no items. Check jira.projects and jira.extra_filter." },
   );
-  if (analysis.itemsWithoutTeam > 0) {
+  if (analysis.itemCount > 0 && analysis.itemsWithoutTeam === analysis.itemCount) {
+    lines.push({
+      level: "warn",
+      text: `None of the ${analysis.itemCount} items has a team, so the Teams screen will be empty. If your teams aren't kept where teams.source says, set it to component, label or project (one team per project) in the settings file.`,
+    });
+  } else if (analysis.itemsWithoutTeam > 0) {
     lines.push({ level: "warn", text: `${analysis.itemsWithoutTeam} items have no team (none set in Jira, or a name not in teams.list), so they won't show under any team.` });
   }
   for (const f of fields) {
     if (f.id) lines.push({ level: "ok", text: `Found the ${f.wanted} field ("${f.name}").` });
-    else lines.push({ level: f.optional ? "warn" : "fail", text: `Couldn't find a field named "${f.name}" for ${f.wanted}.` });
+    else if (f.optional) lines.push({ level: "warn", text: `No ${f.wanted} field found (looked for "${f.name}"). It's optional with your settings, so Ops Brief works without it.` });
+    else lines.push({ level: "fail", text: `Couldn't find a field named "${f.name}" for ${f.wanted}.` });
   }
   lines.push(analysis.sprints);
-  for (const sig of analysis.signals) {
-    if (sig.matches === 0 && sig.labels.length > 0) {
-      lines.push({ level: "warn", text: `No items carry the ${sig.name} labels (${sig.labels.join(", ")}), so that rule won't fire yet.` });
-    }
+  const unused = analysis.signals.filter((sig) => sig.matches === 0 && sig.labels.length > 0);
+  if (unused.length === 1) {
+    const [sig] = unused;
+    lines.push({ level: "warn", text: `No items carry the ${sig!.name} labels (${sig!.labels.join(", ")}), so that rule won't fire yet.` });
+  } else if (unused.length > 1) {
+    const list = unused.map((sig) => `${sig.name} (${sig.labels.join(", ")})`).join("; ");
+    lines.push({ level: "warn", text: `No items carry these labels yet, so those rules won't fire until someone adds them in Jira: ${list}.` });
   }
   return {
     mode,

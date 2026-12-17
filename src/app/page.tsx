@@ -70,7 +70,7 @@ const TH = "mono py-2 pr-3 text-xs font-semibold uppercase tracking-widest";
 
 function AttentionTable({ rows, caption }: { rows: AttentionRow[]; caption: string }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>

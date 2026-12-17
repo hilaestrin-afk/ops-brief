@@ -10,7 +10,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildCsp, newNonce } from "./security/csp";
 
+/** Pages are only ever read. Any other method gets a plain 405. (Node refuses TRACE before it gets here.) */
+const PAGE_METHODS = new Set(["GET", "HEAD"]);
+
 export function proxy(request: NextRequest) {
+  if (!PAGE_METHODS.has(request.method)) {
+    return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
   const nonce = newNonce();
   const csp = buildCsp(nonce, { dev: process.env.NODE_ENV === "development" });
 

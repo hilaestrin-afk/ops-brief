@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { demoConfig, demoSnapshot } from "@/demo";
 import { createJiraHttp } from "@/jira/http";
 import { checkDemo, checkLive, NO_TEAM_HELP } from "@/setup/check";
-import { createFakeJira, toRawIssue } from "./helpers/fake-jira";
+import { parseConfig } from "@/config/load";
+import { createFakeJira, KEEL_FIELDS, toRawIssue } from "./helpers/fake-jira";
 
 const site = "https://example.atlassian.net";
 const issues = demoSnapshot.items.map(toRawIssue);
@@ -44,6 +45,34 @@ describe("setup check", () => {
     expect(report.level).not.toBe("fail");
   });
 
+  it("on a second project shaped unlike Keel: no team set, no points field, none of the labels", async () => {
+    // Like a small company-managed project: Team, Start date and Sprint exist but are empty,
+    // there is no story points field, and nobody uses the signal labels yet.
+    const bare = issues.map((raw) => ({
+      ...raw,
+      key: raw.key.replace("KAN-", "OB-"),
+      fields: { ...raw.fields, labels: [], customfield_10001: null, customfield_10016: null },
+    }));
+    const fields = KEEL_FIELDS.filter((f) => f.id !== "customfield_10016");
+    const base = parseConfig("jira: { projects: [OB] }");
+    const { http } = live({ issues: bare, fields });
+    const report = await checkLive(http, { ...base, jira: { ...base.jira, site } });
+    expect(report.level).toBe("warn");
+    expect(report.lines).toContainEqual({
+      level: "warn",
+      text: "None of the 99 items has a team, so the Teams screen will be empty. If your teams aren't kept where teams.source says, set it to component, label or project (one team per project) in the settings file.",
+    });
+    expect(report.lines).toContainEqual({
+      level: "warn",
+      text: 'No Story points field found (looked for "Story Points or Story point estimate"). It\'s optional with your settings, so Ops Brief works without it.',
+    });
+    expect(report.lines.filter((l) => l.text.includes("labels"))).toHaveLength(1);
+
+    const byProject = parseConfig("jira: { projects: [OB] }\nteams: { source: project }");
+    const again = await checkLive(live({ issues: bare, fields }).http, { ...byProject, jira: { ...byProject.jira, site } });
+    expect(again).toMatchObject({ teamCount: 1, itemsWithoutTeam: 0 });
+  });
+
   it("warns when the Jira user can change items", async () => {
     const { http } = live({ can: ["EDIT_ISSUES", "ADD_COMMENTS"] });
     const report = await checkLive(http, demoConfig());
@@ -69,6 +98,8 @@ describe("setup check", () => {
     const quiet = issues.map((i) => ({ ...i, fields: { ...i.fields, labels: [] as string[] } }));
     const { http } = live({ issues: quiet });
     const report = await checkLive(http, demoConfig());
-    expect(report.lines.some((l) => l.text.startsWith("No items carry the Escalation labels"))).toBe(true);
+    const line = report.lines.find((l) => l.text.startsWith("No items carry these labels yet"));
+    expect(line?.text).toContain("Escalation (escalation)");
+    expect(line?.text).toContain("Decision needed (decision-needed)");
   });
 });

@@ -41,3 +41,18 @@ describe("headers on every response", () => {
     expect(apiHeaders["Cache-Control"]).toBe("no-store");
   });
 });
+
+describe("the page checkpoint", () => {
+  it("answers anything but GET and HEAD on a page with a plain 405", async () => {
+    const { NextRequest } = await import("next/server");
+    const { proxy } = await import("@/proxy");
+    for (const method of ["POST", "PUT", "DELETE", "OPTIONS"]) {
+      const res = proxy(new NextRequest("https://ops.example/teams", { method }));
+      expect(res.status).toBe(405);
+      expect(res.headers.get("Allow")).toBe("GET, HEAD");
+    }
+    const ok = proxy(new NextRequest("https://ops.example/teams"));
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+  });
+});

@@ -14,7 +14,7 @@ has a default, so you only keep the lines you change. An empty file works.
 | --- | --- |
 | `time_zone` | what "today" means for every rule, e.g. `Asia/Jerusalem` (default `UTC`) |
 | `jira` | your site address, project keys, an optional extra filter, and how far back finished work counts |
-| `teams` | where an item's team comes from: a field, a component, or a label like `team-payments` |
+| `teams` | where an item's team comes from: a field, a component, a label like `team-payments`, or the project (`source: project`, one team per project key, for a company where each team has its own project) |
 | `sprints` | real Jira sprints, or sprint labels with dates |
 | `fields` | the names of your start date, due date and "owner's call" fields |
 | `signals` | which labels and statuses mean escalation, blocked, cross-team, decision needed and customer impact |

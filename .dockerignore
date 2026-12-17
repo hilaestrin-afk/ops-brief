@@ -1,0 +1,18 @@
+# Keep the build small and keep anything private out of the image.
+.git
+.github
+node_modules
+.next
+out
+coverage
+test-results
+playwright-report
+*.tsbuildinfo
+.vercel
+.env
+.env.*
+!.env.example
+# Your own settings file is mounted at run time, never baked into a public image.
+ops-brief.config.yaml
+Dockerfile
+.dockerignore

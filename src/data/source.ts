@@ -23,10 +23,18 @@ export interface BriefData {
 
 type Env = Record<string, string | undefined>;
 
+/** The placeholder in ops-brief.config.example.yaml. */
+const EXAMPLE_SITE_HOST = "your-company.atlassian.net";
+
 /** Builds the Jira client from the settings file and the two environment variables. */
 export function liveHttp(config: OpsBriefConfig, env: Env = process.env) {
   if (!config.jira.site) {
     throw new ConfigError(["jira.site is missing. Add your Jira address, like https://your-company.atlassian.net."]);
+  }
+  if (new URL(config.jira.site).hostname === EXAMPLE_SITE_HOST) {
+    throw new ConfigError([
+      "jira.site is still the example address. Put your own Jira address in the settings file, or in the JIRA_SITE environment variable.",
+    ]);
   }
   return createJiraHttp({ site: config.jira.site, email: env.JIRA_EMAIL ?? "", token: env.JIRA_API_TOKEN ?? "" });
 }

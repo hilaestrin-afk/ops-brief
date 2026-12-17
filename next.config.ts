@@ -17,6 +17,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The Docker image runs Next.js's small standalone server (see Dockerfile).
+  // Other hosts, like Vercel, build the usual way.
+  output: process.env.OPS_BRIEF_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
   reactStrictMode: true,
   // Live mode reads its settings file at run time, so make sure hosts like

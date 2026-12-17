@@ -25,7 +25,7 @@ so the rules and screens can't tell demo from live.
 | neither set | demo mode on the saved Keel snapshot |
 | only one set | stops and says which one is missing |
 
-## What's in the repo today (Day 2)
+## What's in the repo today (Day 3)
 
 | Folder or file | What it is |
 | --- | --- |
@@ -33,6 +33,7 @@ so the rules and screens can't tell demo from live.
 | `src/demo/` | the Keel snapshot and the Keel settings |
 | `src/domain/types.ts` | the `WorkItem` record |
 | `src/jira/` | the Jira reader: requests, field lookup, paging, cache ([how it works](jira-reader.md)) |
+| `src/rules/` | the business rules: items and today's date in, flags with reasons out ([how they work](business-rules.md)) |
 | `src/data/source.ts` | hands the screens demo or live items, so they never need to know which |
 | `src/setup/` and `/setup` | the setup check ([how it works](setup-check.md)) |
 | `src/app/` | the app's pages and the design tokens (`globals.css`) |

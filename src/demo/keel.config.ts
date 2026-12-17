@@ -5,6 +5,7 @@ export const keelConfigText = `
 # show Ops Brief working; its Jira has no real sprints yet, so sprints come
 # from labels. Everything else uses the defaults.
 title: Keel weekly brief
+time_zone: Asia/Jerusalem
 
 jira:
   projects: [KAN]

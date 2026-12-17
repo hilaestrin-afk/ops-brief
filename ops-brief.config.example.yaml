@@ -9,6 +9,7 @@
 # With neither set, Ops Brief runs in demo mode on the saved Keel snapshot.
 
 title: Ops Brief
+time_zone: UTC              # decides what "today" is, e.g. Asia/Jerusalem
 
 jira:
   site: https://your-company.atlassian.net   # your Jira Cloud address
@@ -41,6 +42,7 @@ signals:
                            # another team, a fixed outside date, 3+ items waiting on it
     waiting_on_count: 3
     top_priorities: [Highest]
+    fixed_date_labels: [fixed-date]   # a date fixed outside the team
   blocked:
     labels: [blocked, blocks-rollout]
     statuses: [Blocked]
@@ -89,6 +91,7 @@ rules:
       - { label: phase-ga-with-exceptions, name: GA with exceptions }
     flag_labels: [feature-flag]
     cleanup_labels: [stale-flag-cleanup]
+    ga_labels: [phase-ga, phase-ga-with-exceptions]   # reaching these starts the cleanup clock
     cleanup_due_days: 30
 
 # Kept empty for later features, so your file keeps working when they arrive.

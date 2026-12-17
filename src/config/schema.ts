@@ -10,6 +10,15 @@
  */
 import { z } from "zod";
 
+function isTimeZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: name });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const percent = z.number().min(0).max(1000);
 const days = z.number().int().min(0).max(3650);
 const labels = (fallback: string[]) => z.array(z.string().min(1)).default(() => [...fallback]);
@@ -79,6 +88,8 @@ const signalsSchema = z.strictObject({
       waiting_on_count: z.number().int().min(1).default(3),
       /** One condition: this priority. */
       top_priorities: labels(["Highest"]),
+      /** One condition: a date fixed outside the team, e.g. a customer commitment or an audit. */
+      fixed_date_labels: labels(["fixed-date"]),
     })
     .prefault({}),
   blocked: z
@@ -153,6 +164,8 @@ const rulesSchema = z.strictObject({
         ]),
       flag_labels: labels(["feature-flag"]),
       cleanup_labels: labels(["stale-flag-cleanup"]),
+      /** Phase labels that mean the rollout reached GA, which starts the cleanup clock. */
+      ga_labels: labels(["phase-ga", "phase-ga-with-exceptions"]),
       cleanup_due_days: days.default(30),
     })
     .prefault({}),
@@ -168,6 +181,11 @@ const reservedSection = z.strictObject({}).prefault({});
 export const configSchema = z.strictObject({
   /** The name shown at the top of the brief. */
   title: z.string().min(1).max(80).default("Ops Brief"),
+  /** Decides what "today" is for every rule, e.g. Asia/Jerusalem or America/New_York. */
+  time_zone: z
+    .string()
+    .refine(isTimeZone, { message: "must be a time zone name like Europe/London or America/New_York" })
+    .default("UTC"),
   jira: jiraSchema.prefault({}),
   teams: teamsSchema.prefault({}),
   sprints: sprintsSchema.prefault({}),

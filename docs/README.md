@@ -9,6 +9,6 @@ One short page per part. Read them in this order:
 5. [Checks on every change](ci-and-security.md)
 6. [The Jira reader](jira-reader.md)
 7. [The setup check](setup-check.md)
+8. [The business rules](business-rules.md)
 
-More pages arrive with each part: the business rules (Day 3) and the screens
-(Days 4 and 5).
+More pages arrive with the screens (Days 4 and 5).

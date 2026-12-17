@@ -4,9 +4,9 @@ A weekly brief for R&D leaders, straight from Jira. Ops Brief reads your Jira
 and puts what needs a push, a decision or an escalation this week on one page,
 and every flag says why.
 
-> **Status:** early build, Day 1 of 6. The settings file, demo data, design
-> tokens and security checks are in. The Jira reader and the brief screens
-> come next.
+> **Status:** early build, Day 2 of 6. The settings file, demo data, design
+> tokens, security checks and the read-only Jira reader are in. The rules
+> and the brief screens come next.
 
 > **Ops Brief has no login yet.** Anyone who can open its address can read the
 > brief. Run it inside your company network or behind single sign-on unless
@@ -39,7 +39,8 @@ Then open http://localhost:3000.
 3. Create an API token for a **view-only** Jira user and set two environment
    variables: `JIRA_EMAIL` and `JIRA_API_TOKEN`. Never put them in a file in
    the repo.
-4. Run the setup check (coming on Day 2) to see what matched.
+4. Run `npm run setup-check` (or open `/setup`) to see what Ops Brief read
+   and which fields and labels matched. It changes nothing in Jira.
 5. Start it on your computer, with Docker, or on a host like Vercel.
 
 ## How the rules work

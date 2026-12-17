@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import { parseConfig } from "@/config/load";
+import { mapFields, type JiraField } from "@/jira/fields";
+import { categoryOf, normalizeIssue } from "@/jira/normalize";
+import { KEEL_FIELDS } from "./helpers/fake-jira";
+
+const config = parseConfig("jira: { projects: [KAN] }");
+const { map } = mapFields(KEEL_FIELDS, config);
+
+const base = {
+  summary: "Ship it",
+  issuetype: { name: "Task" },
+  status: { name: "Code review", statusCategory: { key: "indeterminate" } },
+  priority: { name: "High" },
+  labels: ["blocked", "team-payments"],
+  created: "2026-12-01T10:00:00.000+0000",
+  updated: "2026-12-10T10:00:00.000+0000",
+  statuscategorychangedate: "2026-12-05T10:00:00.000+0000",
+  resolutiondate: null,
+  components: [{ name: "Payments" }],
+  duedate: "2026-12-20",
+  customfield_10015: "2026-12-01",
+  customfield_10001: { id: "t1", name: "Payments" },
+  issuelinks: [
+    { type: { inward: "is blocked by", outward: "blocks" }, inwardIssue: { key: "PAY-2", fields: { status: { statusCategory: { key: "new" } } } } },
+    { type: { inward: "is blocked by", outward: "blocks" }, outwardIssue: { key: "PAY-3", fields: { status: { statusCategory: { key: "done" } } } } },
+  ],
+  customfield_10020: [
+    { name: "Sprint 1", state: "closed", startDate: "2026-11-01", endDate: "2026-11-14" },
+    { name: "Sprint 2", state: "active", startDate: "2026-11-15", endDate: "2026-11-28" },
+  ],
+  customfield_10016: 5,
+  description: "should be dropped",
+  assignee: { emailAddress: "someone@example.com" },
+};
+
+describe("turning a Jira issue into a work item", () => {
+  it("keeps only what the rules use", () => {
+    const item = normalizeIssue({ key: "PAY-1", fields: base }, map, config);
+    expect(item).toMatchObject({
+      key: "PAY-1",
+      type: "Task",
+      status: "Code review",
+      statusCategory: "in_progress",
+      priority: "High",
+      team: "Payments",
+      startDate: "2026-12-01",
+      dueDate: "2026-12-20",
+      points: 5,
+      sprint: { name: "Sprint 2", state: "active" },
+    });
+    expect(item.links).toEqual([
+      { relation: "is blocked by", key: "PAY-2", open: true },
+      { relation: "blocks", key: "PAY-3", open: false },
+    ]);
+    expect(JSON.stringify(item)).not.toContain("someone@example.com");
+    expect(JSON.stringify(item)).not.toContain("should be dropped");
+  });
+
+  it("groups statuses by Jira's category, whatever they are called", () => {
+    expect(categoryOf({ statusCategory: { key: "new" } })).toBe("todo");
+    expect(categoryOf({ statusCategory: { key: "indeterminate" } })).toBe("in_progress");
+    expect(categoryOf({ statusCategory: { key: "done" } })).toBe("done");
+  });
+
+  it("reads the team from a component or a label when the settings say so", () => {
+    const byComponent = parseConfig("teams: { source: component }");
+    expect(normalizeIssue({ key: "P-1", fields: base }, mapFields(KEEL_FIELDS, byComponent).map, byComponent).team).toBe("Payments");
+    const byLabel = parseConfig("teams: { source: label }");
+    expect(normalizeIssue({ key: "P-1", fields: base }, mapFields(KEEL_FIELDS, byLabel).map, byLabel).team).toBe("payments");
+  });
+
+  it("leaves out a team that isn't on the settings list", () => {
+    const listed = parseConfig("teams: { list: [Platform] }");
+    expect(normalizeIssue({ key: "P-1", fields: base }, mapFields(KEEL_FIELDS, listed).map, listed).team).toBeNull();
+  });
+
+  it("copes with an almost empty issue", () => {
+    const item = normalizeIssue({ key: "X-1", fields: {} }, map, config);
+    expect(item).toMatchObject({ key: "X-1", summary: "", statusCategory: "todo", team: null, links: [], sprint: null, points: null });
+  });
+});
+
+describe("finding fields by name", () => {
+  it("matches Keel's fields and reports each one", () => {
+    const { map: m, matches } = mapFields(KEEL_FIELDS, config);
+    expect(m).toEqual({ team: "customfield_10001", startDate: "customfield_10015", dueDate: "duedate", sprint: "customfield_10020", points: "customfield_10016" });
+    expect(matches.every((f) => f.id)).toBe(true);
+  });
+
+  it("ignores case and spaces in names, and finds a site's own ids", () => {
+    const other: JiraField[] = [
+      { id: "customfield_20000", name: " team " },
+      { id: "customfield_20001", name: "START DATE" },
+      { id: "customfield_20002", name: "Story Points" },
+    ];
+    const { map: m } = mapFields(other, config);
+    expect(m.team).toBe("customfield_20000");
+    expect(m.startDate).toBe("customfield_20001");
+    expect(m.points).toBe("customfield_20002");
+    expect(m.dueDate).toBe("duedate");
+  });
+
+  it("says when a needed field is missing", () => {
+    const { matches } = mapFields([], config);
+    const team = matches.find((f) => f.wanted === "Team")!;
+    expect(team).toMatchObject({ id: null, optional: false });
+  });
+});

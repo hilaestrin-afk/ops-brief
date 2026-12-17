@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { demoConfig, demoSnapshot } from "@/demo";
+import { createJiraHttp } from "@/jira/http";
+import { checkDemo, checkLive } from "@/setup/check";
+import { createFakeJira, toRawIssue } from "./helpers/fake-jira";
+
+const site = "https://example.atlassian.net";
+const issues = demoSnapshot.items.map(toRawIssue);
+
+function live(options: Partial<Parameters<typeof createFakeJira>[0]> = {}) {
+  const jira = createFakeJira({ issues, ...options });
+  return { jira, http: createJiraHttp({ site, email: "a", token: "b", fetch: jira.fetch, sleep: async () => {}, maxTries: 1 }) };
+}
+
+describe("setup check", () => {
+  it("on the demo copy: 99 items, 12 teams, every team set", () => {
+    const report = checkDemo(demoSnapshot.items, demoConfig());
+    expect(report).toMatchObject({ mode: "demo", itemCount: 99, teamCount: 12, itemsWithoutTeam: 0 });
+    expect(report.level).not.toBe("fail");
+    const byName = Object.fromEntries(report.signals.map((s) => [s.name, s.matches]));
+    expect(byName).toMatchObject({ Escalation: 2, Blocked: 3, "Cross-team": 3, "Decision needed": 2 });
+    expect(report.sprints.level).toBe("ok");
+  });
+
+  it("on a Jira shaped like Keel: connects, reads 99 items and 12 teams, matches every field", async () => {
+    const { http } = live();
+    const config = { ...demoConfig(), jira: { ...demoConfig().jira, site } };
+    const report = await checkLive(http, config);
+    expect(report.connection.level).toBe("ok");
+    expect(report.permissions).toEqual({ level: "ok", text: "The Jira user can only view. Good." });
+    expect(report).toMatchObject({ itemCount: 99, teamCount: 12, itemsWithoutTeam: 0 });
+    expect(report.fields.every((f) => f.id)).toBe(true);
+    expect(report.level).not.toBe("fail");
+  });
+
+  it("warns when the Jira user can change items", async () => {
+    const { http } = live({ can: ["EDIT_ISSUES", "ADD_COMMENTS"] });
+    const report = await checkLive(http, demoConfig());
+    expect(report.permissions.level).toBe("warn");
+    expect(report.permissions.text).toContain("ADD_COMMENTS, EDIT_ISSUES");
+  });
+
+  it("stops at a wrong token with a plain message and reads nothing", async () => {
+    const { http, jira } = live({ intercept: () => new Response("", { status: 401 }) });
+    const report = await checkLive(http, demoConfig());
+    expect(report.level).toBe("fail");
+    expect(report.connection.text).toBe("Can't reach Jira. Check the token and site in your settings.");
+    expect(jira.requests).toHaveLength(1);
+  });
+
+  it("names a field it couldn't find", async () => {
+    const { http } = live({ fields: [] });
+    const report = await checkLive(http, demoConfig());
+    expect(report.lines.some((l) => l.level === "fail" && l.text.includes('"Team"'))).toBe(true);
+  });
+
+  it("says which signal labels match nothing", async () => {
+    const quiet = issues.map((i) => ({ ...i, fields: { ...i.fields, labels: [] as string[] } }));
+    const { http } = live({ issues: quiet });
+    const report = await checkLive(http, demoConfig());
+    expect(report.lines.some((l) => l.text.startsWith("No items carry the Escalation labels"))).toBe(true);
+  });
+});

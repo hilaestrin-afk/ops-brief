@@ -13,7 +13,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "setup-check": "tsx scripts/setup-check.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

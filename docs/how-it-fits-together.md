@@ -25,13 +25,16 @@ so the rules and screens can't tell demo from live.
 | neither set | demo mode on the saved Keel snapshot |
 | only one set | stops and says which one is missing |
 
-## What's in the repo today (Day 1)
+## What's in the repo today (Day 2)
 
 | Folder or file | What it is |
 | --- | --- |
 | `src/config/` | the settings file's shape and its error messages |
 | `src/demo/` | the Keel snapshot and the Keel settings |
 | `src/domain/types.ts` | the `WorkItem` record |
+| `src/jira/` | the Jira reader: requests, field lookup, paging, cache ([how it works](jira-reader.md)) |
+| `src/data/source.ts` | hands the screens demo or live items, so they never need to know which |
+| `src/setup/` and `/setup` | the setup check ([how it works](setup-check.md)) |
 | `src/app/` | the app's pages and the design tokens (`globals.css`) |
 | `tests/` | checks that run on every change |
 | `.github/` | the automatic checks (CI, CodeQL, Dependabot) |

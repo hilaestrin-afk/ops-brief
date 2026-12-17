@@ -27,10 +27,29 @@ export interface WorkItem {
   /** When the item last moved between To Do, In Progress and Done. */
   statusChangedAt: string | null;
   resolvedAt: string | null;
-  /** Open "is blocked by" and other links, by the linked item's key. */
-  links: { type: string; direction: "inward" | "outward"; key: string }[];
+  /** Links to other items, e.g. "is blocked by", with whether the linked item is still open. */
+  links: ItemLink[];
+  /** The item's current Jira sprint, when the board uses real sprints. Sprint labels are read from labels instead. */
+  sprint?: SprintRef | null;
+  /** Story points, when the site has the field. Counts use items by default. */
+  points?: number | null;
   /** True for made-up history items that exist only in the demo snapshot. */
   synthetic?: boolean;
+}
+
+export interface ItemLink {
+  /** How the link reads from this item's side, e.g. "is blocked by" or "blocks". */
+  relation: string;
+  key: string;
+  /** True while the linked item isn't Done. */
+  open: boolean;
+}
+
+export interface SprintRef {
+  name: string;
+  state: "future" | "active" | "closed";
+  start: string | null;
+  end: string | null;
 }
 
 export interface Snapshot {

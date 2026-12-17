@@ -10,6 +10,16 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Next.js's lint rules don't support TypeScript 7 yet, so that update breaks the checks.
+      # Lift this once eslint-config-next supports it.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Node's type definitions should match the Node version in .nvmrc (22), not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+  # Actions are pinned to an exact commit (with the version in a comment),
+  # so a moved tag can't change what runs. Dependabot keeps the pins current.
   - package-ecosystem: github-actions
     directory: /
     schedule:

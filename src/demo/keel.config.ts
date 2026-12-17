@@ -8,6 +8,8 @@ title: Keel weekly brief
 
 jira:
   projects: [KAN]
+  # Jira's own three sample items, not part of Keel.
+  extra_filter: key not in (KAN-1, KAN-2, KAN-3)
 
 sprints:
   source: labels

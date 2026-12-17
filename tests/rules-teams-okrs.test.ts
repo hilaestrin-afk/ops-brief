@@ -124,6 +124,23 @@ describe("OKRs", () => {
       }),
     );
 
+  it("weighs done by story points, and counts an item with no points as 1", () => {
+    const [c0, c1, c2] = children(3, 1);
+    const items = [epic(), { ...c0!, points: 8 }, { ...c1!, points: 3 }, { ...c2!, points: null }];
+    const okr = run(items, "", "2026-12-17").okrs[0];
+    expect(okr?.today).toMatchObject({ unit: "points", done: 8, total: 12 });
+    expect(okr?.reason).toMatch(/^8 of 12 story points Done \(67%\)/);
+  });
+
+  it("counts items when none has points, or when the setting says items", () => {
+    expect(run([epic(), ...children(4, 1)], "", "2026-12-17").okrs[0]?.today).toMatchObject({ unit: "items", done: 1, total: 4 });
+    const [c0, c1] = children(2, 1);
+    const pointed = [epic(), { ...c0!, points: 8 }, { ...c1!, points: 2 }];
+    const okr = run(pointed, "rules:\n  okrs:\n    measure: items\n", "2026-12-17").okrs[0];
+    expect(okr?.today).toMatchObject({ unit: "items", done: 1, total: 2 });
+    expect(okr?.reason).toMatch(/^1 of 2 child items Done/);
+  });
+
   it("says 'Needs a start date' instead of guessing", () => {
     // Like the plan's KAN-12 example: an epic with no start date.
     const okr = run([epic({ startDate: null }), ...children(3)], "", "2026-12-17").okrs[0];

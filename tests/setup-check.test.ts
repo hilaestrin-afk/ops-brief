@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoConfig, demoSnapshot } from "@/demo";
 import { createJiraHttp } from "@/jira/http";
-import { checkDemo, checkLive } from "@/setup/check";
+import { checkDemo, checkLive, NO_TEAM_HELP } from "@/setup/check";
 import { createFakeJira, toRawIssue } from "./helpers/fake-jira";
 
 const site = "https://example.atlassian.net";
@@ -13,6 +13,17 @@ function live(options: Partial<Parameters<typeof createFakeJira>[0]> = {}) {
 }
 
 describe("setup check", () => {
+  it("explains both ways an item ends up under No team", () => {
+    const items = demoSnapshot.items.map((i, n) => (n < 2 ? { ...i, team: null } : i));
+    const report = checkDemo(items, demoConfig());
+    expect(report.itemsWithoutTeam).toBe(2);
+    expect(report.lines).toContainEqual({
+      level: "warn",
+      text: "2 items have no team (none set in Jira, or a name not in teams.list), so they won't show under any team.",
+    });
+    expect(NO_TEAM_HELP).toBe("No team set in Jira, or a team name that isn't in your settings.");
+  });
+
   it("on the demo copy: 99 items, 12 teams, every team set", () => {
     const report = checkDemo(demoSnapshot.items, demoConfig());
     expect(report).toMatchObject({ mode: "demo", itemCount: 99, teamCount: 12, itemsWithoutTeam: 0 });

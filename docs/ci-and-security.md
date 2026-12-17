@@ -29,6 +29,10 @@ a token.
 The workflows only have read access to the code, and they have no Jira login:
 tests run on the demo snapshot.
 
+A third job, "Browser tests, light and dark", opens every screen in Chromium
+in both colour modes. It isn't a required check yet, so a flaky browser can't
+block a merge while it settles in.
+
 ## Security headers
 
 Every response is sent with headers that stop the page being framed by

@@ -16,6 +16,9 @@ import { discoverFields, type FieldMatch } from "../jira/fields";
 import { JiraError, type JiraHttp } from "../jira/http";
 import { readItems } from "../jira/reader";
 
+/** What "No team" on the setup check counts, shown behind its info icon. */
+export const NO_TEAM_HELP = "No team set in Jira, or a team name that isn't in your settings.";
+
 export type CheckLevel = "ok" | "warn" | "fail";
 
 export interface CheckLine {
@@ -98,7 +101,7 @@ function summarize(
       : { level: "fail", text: "The search matched no items. Check jira.projects and jira.extra_filter." },
   );
   if (analysis.itemsWithoutTeam > 0) {
-    lines.push({ level: "warn", text: `${analysis.itemsWithoutTeam} items have no team, so they won't show under any team.` });
+    lines.push({ level: "warn", text: `${analysis.itemsWithoutTeam} items have no team (none set in Jira, or a name not in teams.list), so they won't show under any team.` });
   }
   for (const f of fields) {
     if (f.id) lines.push({ level: "ok", text: `Found the ${f.wanted} field ("${f.name}").` });

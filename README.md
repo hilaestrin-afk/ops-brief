@@ -4,9 +4,8 @@ A weekly brief for R&D leaders, straight from Jira. Ops Brief reads your Jira
 and puts what needs a push, a decision or an escalation this week on one page,
 and every flag says why.
 
-> **Status:** early build, Day 4 of 6. The Open issues screen is in, with
-> the Last 7 days strip and a Refresh button. Teams, OKRs, Rollouts and
-> Decisions come next.
+> **Status:** early build, Day 5 of 6. Five screens are in: Open issues,
+> Teams, OKRs, Rollouts and Decisions, each tested in light and dark mode.
 
 > **Ops Brief has no login yet.** Anyone who can open its address can read the
 > brief. Run it inside your company network or behind single sign-on unless
@@ -21,6 +20,10 @@ What you'll see: how many items need a push this week and across how many
 teams, a strip of escalations, blocked, at risk and decisions, what moved in
 the last 7 days, and a table of every flagged item with the reason it's there
 and a link to it in Jira. [How the screen reads](docs/open-issues-screen.md).
+
+Four more screens answer one question each: which teams are behind in this
+sprint, which objectives have fallen behind, what is in each release phase, and
+what is waiting on a decision. [How they read](docs/screens.md).
 
 ## Try it in 2 minutes
 
@@ -85,7 +88,7 @@ and every change is scanned. Details in [SECURITY.md](SECURITY.md) and
 
 ## How it's built
 
-Next.js and TypeScript, with tests in Vitest. The [docs folder](docs/README.md)
+Next.js and TypeScript, with tests in Vitest and browser tests in Playwright. The [docs folder](docs/README.md)
 explains each part in plain words.
 
 ## License

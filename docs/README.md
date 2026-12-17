@@ -11,5 +11,5 @@ One short page per part. Read them in this order:
 7. [The setup check](setup-check.md)
 8. [The business rules](business-rules.md)
 9. [The Open issues screen](open-issues-screen.md)
+10. [The Teams, OKRs, Rollouts and Decisions screens](screens.md)
 
-More pages arrive with the other screens (Day 5).

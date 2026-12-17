@@ -53,6 +53,8 @@ export interface OpenIssuesView {
   moreRows: AttentionRow[];
   teamsFlagged: number;
   teamsTotal: number;
+  /** The team the view is narrowed to, or null for all teams. */
+  team: string | null;
 }
 
 /** "Dec 23" from "2026-12-23". */
@@ -98,7 +100,7 @@ function weekCounts(week: LastSevenDays, site: string | undefined): WeekCount[] 
   ];
 }
 
-export function buildOpenIssuesView(result: RulesResult, items: WorkItem[], config: OpsBriefConfig): OpenIssuesView {
+export function buildOpenIssuesView(result: RulesResult, items: WorkItem[], config: OpsBriefConfig, team: string | null = null): OpenIssuesView {
   const site = config.jira.site;
   // One table for all teams, so rank across teams the way the brief ranks
   // within a team: worst flag first, then customer impact, then the older item.
@@ -125,8 +127,12 @@ export function buildOpenIssuesView(result: RulesResult, items: WorkItem[], conf
     },
     subline:
       flaggedCount === 0
-        ? "Nothing is flagged. Every open item is moving and on time."
-        : `Across ${teamsFlagged} of ${teamsTotal} teams. Each one says why it's here.`,
+        ? team !== null
+          ? `Nothing is flagged in ${team}. Every open item is moving and on time.`
+          : "Nothing is flagged. Every open item is moving and on time."
+        : team !== null
+          ? `In ${team}. Each one says why it's here.`
+          : `Across ${teamsFlagged} of ${teamsTotal} teams. Each one says why it's here.`,
     strip: [
       { label: "Escalations", value: count("escalation") },
       { label: "Blocked", value: count("blocked") },
@@ -142,5 +148,6 @@ export function buildOpenIssuesView(result: RulesResult, items: WorkItem[], conf
     moreRows,
     teamsFlagged,
     teamsTotal,
+    team,
   };
 }

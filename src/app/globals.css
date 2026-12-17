@@ -268,3 +268,166 @@ summary {
   background: var(--ob-lime);
   color: var(--ob-ink);
 }
+
+/* Progress bars: ink fill on a faint track, a tick for the time passed, and
+   lime only for the one bar to notice. Lengths are SVG attributes, because
+   the security policy blocks inline styles. */
+.bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 3px 0;
+  overflow: visible;
+}
+.bar-track {
+  fill: var(--ob-line);
+}
+.bar-fill {
+  fill: var(--ob-fg);
+}
+.bar[data-notice="true"] .bar-fill {
+  fill: var(--ob-lime);
+}
+.bar[data-notice="true"] .bar-track {
+  stroke: var(--ob-fg);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.bar-time {
+  stroke: var(--ob-fg);
+  stroke-width: 2px;
+}
+
+/* The key under a set of bars. */
+.legend-fill,
+.legend-time,
+.legend-notice {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+.legend-fill,
+.legend-notice {
+  width: 14px;
+  height: 8px;
+  background: var(--ob-fg);
+}
+.legend-notice {
+  background: var(--ob-lime);
+  outline: 1px solid var(--ob-fg);
+}
+.legend-time {
+  width: 2px;
+  height: 14px;
+  background: var(--ob-fg);
+}
+
+/* Release phases, left to right in rollout order. */
+.phases {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .phases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .phases {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.phase {
+  border: 1px solid var(--ob-fg);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  background: var(--ob-surface);
+}
+.phase-count {
+  color: var(--ob-fg);
+  font-size: 32px;
+}
+
+/* Info icon: a small "i" beside a label. Hover or focus shows the text; a tap
+   or Enter keeps it open (it's a <details>, so no script is needed). */
+.info-tip {
+  position: relative;
+  display: inline-block;
+}
+.info-icon {
+  display: inline-flex;
+  width: 1.1rem;
+  height: 1.1rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ob-fg);
+  border-radius: 999px;
+  color: var(--ob-fg);
+  font-size: 11px;
+  line-height: 1;
+  cursor: help;
+  list-style: none;
+}
+.info-icon::-webkit-details-marker {
+  display: none;
+}
+.info-icon:focus-visible {
+  outline: 2px solid var(--ob-fg);
+  outline-offset: 2px;
+}
+.info-text {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 16rem;
+  padding: 8px 10px;
+  border: 1px solid var(--ob-fg);
+  border-radius: var(--radius-sm);
+  background: var(--ob-bg);
+  color: var(--ob-fg);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.info-tip details {
+  display: inline;
+}
+.info-tip details[open] + .info-text,
+.info-tip:hover .info-text,
+.info-tip:focus-within .info-text {
+  display: block;
+}
+
+/* An item's key and name, as one link into Jira when the address is set. */
+.item-link {
+  color: inherit;
+  text-decoration: none;
+}
+.item-link:hover span,
+.item-link:focus-visible span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.item-link .mono {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.item-link:focus-visible {
+  outline: 2px solid var(--ob-fg);
+  outline-offset: 2px;
+}
+
+/* The team picker on Open issues. */
+.select {
+  border: 1px solid var(--ob-fg);
+  border-radius: var(--radius-sm);
+  background: var(--ob-bg);
+  color: var(--ob-fg);
+  padding: 4px 8px;
+}
+.select:focus-visible {
+  outline: 2px solid var(--ob-fg);
+  outline-offset: 2px;
+}

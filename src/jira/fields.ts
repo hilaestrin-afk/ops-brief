@@ -56,7 +56,8 @@ export function mapFields(fields: JiraField[], config: OpsBriefConfig): { map: F
       ? fields.find((f) => f.id === SYSTEM_DUE_DATE) ?? { id: SYSTEM_DUE_DATE, name: "Due date" }
       : findByName(fields, config.fields.due_date);
   const sprint = fields.find((f) => f.schema?.custom === "com.pyxis.greenhopper.jira:gh-sprint") ?? findByName(fields, "Sprint");
-  const points = POINTS_NAMES.map((n) => findByName(fields, n)).find(Boolean);
+  const pointsNames = config.fields.story_points ? [config.fields.story_points] : POINTS_NAMES;
+  const points = pointsNames.map((n) => findByName(fields, n)).find(Boolean);
 
   const map: FieldMap = {
     team: team?.id ?? null,
@@ -71,7 +72,7 @@ export function mapFields(fields: JiraField[], config: OpsBriefConfig): { map: F
     { wanted: "Start date", name: config.fields.start_date, id: map.startDate, optional: true },
     { wanted: "Due date", name: config.fields.due_date, id: map.dueDate, optional: false },
     { wanted: "Sprint", name: "Sprint", id: map.sprint, optional: config.sprints.source !== "jira" },
-    { wanted: "Story points", name: POINTS_NAMES.join(" or "), id: map.points, optional: config.rules.sprint_health.measure !== "points" },
+    { wanted: "Story points", name: pointsNames.join(" or "), id: map.points, optional: config.rules.sprint_health.measure !== "points" },
   ];
   return { map, matches };
 }

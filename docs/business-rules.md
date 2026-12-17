@@ -81,8 +81,12 @@ once Sprint 1 ends on Dec 23.
 Each epic is an objective. The brief shows two things side by side and never
 merges them:
 
-- **The computed gap:** the share of its child items that are Done, against
-  the share of time passed between its start and due dates. More than 15
+- **The computed gap:** the share of its child items that are Done, weighed by
+  story points, against the share of time passed between its start and due
+  dates. An item with no points counts as 1, so a project that doesn't use
+  points simply counts items (`rules.okrs.measure: items` does that on
+  purpose; `fields.story_points` names the field if it isn't "Story Points"
+  or "Story point estimate"). More than 15
   points behind is At risk, 10 to 15 is Watch. It's flagged only when it has
   been behind at each weekly check for 2 weeks in a row. When the two weeks
   disagree, the milder call wins.
@@ -92,10 +96,11 @@ merges them:
 Earlier weeks are worked out from the dates Jira already keeps (when each
 child item was created and finished), so this needs no saved history.
 
-Keel on Dec 17: KAN-6 (eBPF sensor to GA) has 2 of 6 Done (33%) with 25% of
-the time passed, so it's On track. KAN-4 (Streaming detection engine v3) has
-0 of 7 Done with 14% of the time passed: 14 points behind, flagged as Watch
-only if it's still behind on Dec 24. An epic with no start date says "Needs a
+Keel on Dec 17 (story points in the saved demo copy; Keel's own Jira has
+none yet): KAN-6 (eBPF sensor to GA) has 11 of 37 story points Done (30%)
+with 25% of the time passed, so it's On track. KAN-4 (Streaming detection
+engine v3) has 0 of 32 Done with 14% of the time passed: 14 points behind,
+flagged as Watch only if it's still behind on Dec 24. An epic with no start date says "Needs a
 start date" instead of guessing.
 
 ## Rollouts and feature flags

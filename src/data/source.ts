@@ -34,6 +34,23 @@ export function liveHttp(config: OpsBriefConfig, env: Env = process.env) {
 // One copy per server process, so the 5-minute cache is shared by every visitor.
 let liveSync: { config: OpsBriefConfig; sync: ReturnType<typeof createSync> } | null = null;
 
+function liveSyncFor(env: Env) {
+  if (!liveSync) {
+    const config = loadConfig();
+    liveSync = { config, sync: createSync({ http: liveHttp(config, env), config }) };
+  }
+  return liveSync;
+}
+
+/**
+ * The Refresh button. In live mode it asks Jira again now (at most every 30
+ * seconds, see jira/sync.ts). In demo mode there is nothing to read again.
+ */
+export async function refreshBriefData(env: Env = process.env): Promise<void> {
+  if (detectMode(env).kind !== "live") return;
+  await liveSyncFor(env).sync.refreshNow();
+}
+
 export async function getBriefData(env: Env = process.env): Promise<BriefData> {
   const mode = detectMode(env);
   if (mode.kind === "misconfigured") throw new ConfigError([mode.problem]);
@@ -49,14 +66,11 @@ export async function getBriefData(env: Env = process.env): Promise<BriefData> {
     };
   }
 
-  if (!liveSync) {
-    const config = loadConfig();
-    liveSync = { config, sync: createSync({ http: liveHttp(config, env), config }) };
-  }
-  const data = await liveSync.sync.get();
+  const live = liveSyncFor(env);
+  const data = await live.sync.get();
   return {
     mode: "live",
-    config: liveSync.config,
+    config: live.config,
     items: data.items,
     // Finished items are the team history the "stuck" rule learns from.
     history: data.items.filter((i) => i.statusCategory === "done"),

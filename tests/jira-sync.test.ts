@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoConfig, demoSnapshot } from "@/demo";
 import { createJiraHttp } from "@/jira/http";
-import { CACHE_MS, createSync, FULL_RELOAD_MS, RETRY_AFTER_FAILURE_MS, staleMessage } from "@/jira/sync";
+import { CACHE_MS, createSync, FULL_RELOAD_MS, MIN_REFRESH_GAP_MS, RETRY_AFTER_FAILURE_MS, staleMessage } from "@/jira/sync";
 import { createFakeJira, toRawIssue } from "./helpers/fake-jira";
 
 function setup() {
@@ -98,5 +98,31 @@ describe("keeping a fresh copy", () => {
     const t = setup();
     await Promise.all([t.sync.get(), t.sync.get(), t.sync.get()]);
     expect(t.jira.requests.filter((r) => r.path.endsWith("/field"))).toHaveLength(1);
+  });
+});
+
+describe("the Refresh button", () => {
+  it("reads Jira again before the 5 minutes are up, but not within 30 seconds", async () => {
+    const t = setup();
+    await t.sync.get();
+    const first = t.jira.requests.length;
+    t.advance(MIN_REFRESH_GAP_MS - 1000);
+    await t.sync.refreshNow();
+    expect(t.jira.requests.length).toBe(first);
+    t.advance(2000);
+    await t.sync.refreshNow();
+    expect(t.jira.requests.length).toBeGreaterThan(first);
+  });
+
+  it("waits out a Jira failure instead of asking again", async () => {
+    const t = setup();
+    await t.sync.get();
+    t.advance(CACHE_MS + 1000);
+    t.setDown(503);
+    await t.sync.get();
+    const afterFailure = t.jira.requests.length;
+    t.advance(MIN_REFRESH_GAP_MS + 1000);
+    await t.sync.refreshNow();
+    expect(t.jira.requests.length).toBe(afterFailure);
   });
 });

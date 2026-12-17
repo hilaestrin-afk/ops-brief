@@ -31,9 +31,39 @@ tests run on the demo snapshot.
 
 ## Security headers
 
-Every page is sent with headers that stop it being framed by other sites,
-block outside scripts, fonts and connections, and send no referrer. The full
-policy is tightened when the public link goes up (Day 4).
+Every response is sent with headers that stop the page being framed by
+other sites, keep it on HTTPS, block the browser from guessing file types,
+turn off the camera, microphone and location, and send no referrer
+(`next.config.ts`).
+
+Pages also get a strict content security policy, made fresh for every visit
+(`src/proxy.ts` and `src/security/csp.ts`):
+
+- Only scripts and styles carrying that visit's random nonce may run, so an
+  injected script can't. There is no `unsafe-inline` and no `unsafe-eval`
+  in production.
+- Nothing loads from another site: no fonts, images, scripts or connections.
+- No other site can frame the page or receive its forms.
+
+The `/api` routes get an even tighter policy that allows nothing, and they
+are never cached.
+
+## The Refresh button can't be used to flood Jira
+
+`POST /api/refresh` reads Jira again before the 5-minute cache runs out.
+Four guards sit in front of it:
+
+1. Only a form on Ops Brief itself may call it. A press sent from another
+   site is refused.
+2. Each visitor may press it 3 times a minute, and everyone together 10 times
+   a minute (`src/security/rate-limit.ts`).
+3. Jira itself is asked at most once every 30 seconds, however often the
+   button is pressed (`src/jira/sync.ts`).
+4. After a Jira failure, it waits a minute before asking again.
+
+The answer is only a redirect back to the brief, never data or error details.
+The counts live in the server's memory, so on a host that runs several copies
+each copy counts on its own. Guard 3 still caps what reaches Jira.
 
 See also [SECURITY.md](../SECURITY.md) for how to report a problem and how
 the Jira token is protected.

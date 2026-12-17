@@ -30,7 +30,7 @@ describe("the plan's worked examples on Keel", () => {
   it("KAN-59 and KAN-60 are At risk: due Dec 23 and still To Do", () => {
     for (const key of ["KAN-59", "KAN-60"]) {
       const atRisk = flagsOf(key).find((f) => f.kind === "at_risk");
-      expect(atRisk?.reasons).toEqual(["Due in 6 days (2026-12-23) and not started."]);
+      expect(atRisk?.reasons).toEqual(["Due in 6 days (Dec 23) and not started."]);
     }
   });
 

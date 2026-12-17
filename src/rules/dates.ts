@@ -60,3 +60,8 @@ export function finishedOn(item: { statusCategory: string; resolvedAt: string | 
   const when = item.resolvedAt ?? item.statusChangedAt;
   return when ? localDate(when, timeZone) : null;
 }
+
+/** "2026-12-23" becomes "Dec 23", for sentences people read. */
+export function shortDate(date: string): string {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}

@@ -23,6 +23,8 @@ export const FULL_RELOAD_MS = 24 * 60 * 60_000;
 const OVERLAP_MS = 60_000;
 /** After Jira fails, wait this long before asking again. */
 export const RETRY_AFTER_FAILURE_MS = 60_000;
+/** Refresh reads Jira again before the 5 minutes are up, but never more often than this. */
+export const MIN_REFRESH_GAP_MS = 30_000;
 
 export interface StaleNote {
   kind: JiraErrorKind;
@@ -97,15 +99,30 @@ export function createSync({ http, config, now = () => new Date() }: SyncOptions
     }
   }
 
+  const start = () =>
+    (inFlight ??= refresh().finally(() => {
+      inFlight = null;
+    }));
+
   return {
     async get(): Promise<LiveData> {
       const t = now().getTime();
       if (lastReadAt !== null && stale === null && t - lastReadAt < CACHE_MS) return snapshot();
       if (stale !== null && lastFailedAt !== null && t - lastFailedAt < RETRY_AFTER_FAILURE_MS) return snapshot();
-      inFlight ??= refresh().finally(() => {
-        inFlight = null;
-      });
-      return inFlight;
+      return start();
+    },
+
+    /**
+     * The Refresh button: read Jira now instead of waiting for the 5 minutes
+     * to pass. Still never more often than MIN_REFRESH_GAP_MS, and not
+     * while Jira is in its wait after a failure, so the button can't be used
+     * to flood Jira.
+     */
+    async refreshNow(): Promise<LiveData> {
+      const t = now().getTime();
+      if (lastReadAt !== null && t - lastReadAt < MIN_REFRESH_GAP_MS) return snapshot();
+      if (stale !== null && lastFailedAt !== null && t - lastFailedAt < RETRY_AFTER_FAILURE_MS) return snapshot();
+      return start();
     },
   };
 }

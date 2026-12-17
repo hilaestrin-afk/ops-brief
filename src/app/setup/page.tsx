@@ -50,7 +50,7 @@ export default async function SetupPage() {
 
   if ("problems" in report) {
     return (
-      <main className="mx-auto max-w-3xl p-8">
+      <main id="main" className="mx-auto max-w-3xl p-8">
         <h1 className="text-xl">Setup check</h1>
         <p className="mt-2">The settings need fixing before Ops Brief can check Jira.</p>
         <ul className="mt-4 list-disc pl-6">
@@ -63,7 +63,7 @@ export default async function SetupPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl p-8">
+    <main id="main" className="mx-auto max-w-3xl p-8">
       <p className="mono text-xs uppercase tracking-widest text-muted">Setup check · {report.mode} mode · read-only</p>
       <h1 className="mt-2 text-xl">
         {report.mode === "demo" && report.level === "ok" ? "All good. The demo copy reads cleanly." : VERDICT[report.level]}

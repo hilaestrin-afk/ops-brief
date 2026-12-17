@@ -1,0 +1,27 @@
+# Settings for the public Keel demo.
+#
+# Keel is a made-up security company used to show Ops Brief working. Its Jira
+# has no real sprints yet, so sprints come from labels. Everything else uses
+# the defaults.
+#
+# The Jira address isn't written here. The demo host sets it with the
+# JIRA_SITE environment variable, next to JIRA_EMAIL and JIRA_API_TOKEN, and
+# points Ops Brief at this file with OPS_BRIEF_CONFIG=examples/keel.config.yaml.
+title: Keel weekly brief
+time_zone: Asia/Jerusalem
+
+jira:
+  projects: [KAN]
+  # Jira's own three sample items, not part of Keel.
+  extra_filter: key not in (KAN-1, KAN-2, KAN-3)
+
+sprints:
+  source: labels
+  dates:
+    - { label: sprint-1, start: 2026-12-10, end: 2026-12-23 }
+    - { label: sprint-2, start: 2027-01-04, end: 2027-01-15 }
+    - { label: sprint-3, start: 2027-01-18, end: 2027-01-29 }
+    - { label: sprint-4, start: 2027-02-01, end: 2027-02-12 }
+    - { label: sprint-5, start: 2027-02-15, end: 2027-02-26 }
+    - { label: sprint-6, start: 2027-03-01, end: 2027-03-12 }
+    - { label: sprint-7, start: 2027-03-15, end: 2027-03-26 }

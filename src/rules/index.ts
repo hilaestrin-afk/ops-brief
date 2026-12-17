@@ -10,6 +10,7 @@ import type { WorkItem } from "../domain/types";
 import { buildBrief, type TeamBrief } from "./brief";
 import { localDate } from "./dates";
 import { evaluateDecisions, type Decision } from "./decisions";
+import { lastSevenDays, type LastSevenDays } from "./last-seven-days";
 import { evaluateOkrs, type OkrStatus } from "./okrs";
 import { evaluateOpenIssues } from "./open-issues";
 import { evaluateRollouts, type RolloutView } from "./rollouts";
@@ -33,6 +34,7 @@ export interface RulesResult {
   rollouts: RolloutView;
   decisions: Decision[];
   crossTeam: FlaggedItem[];
+  lastWeek: LastSevenDays;
 }
 
 export function runRules({ items, history, config, now }: RulesInput): RulesResult {
@@ -47,6 +49,7 @@ export function runRules({ items, history, config, now }: RulesInput): RulesResu
     rollouts: evaluateRollouts(items, config, today),
     decisions: evaluateDecisions(items, config, today),
     crossTeam: flagged.filter((f) => f.flags.some((x) => x.kind === "cross_team")),
+    lastWeek: lastSevenDays(items, today, config.time_zone),
   };
 }
 
@@ -56,3 +59,4 @@ export type { TeamSprintHealth } from "./sprint-health";
 export type { OkrStatus } from "./okrs";
 export type { RolloutView } from "./rollouts";
 export type { Decision } from "./decisions";
+export type { LastSevenDays } from "./last-seven-days";

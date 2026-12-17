@@ -31,6 +31,7 @@
   --ob-status-escalation-bg: var(--ob-ink);
   --ob-status-escalation-fg: var(--ob-lime);
   --ob-status-blocked: var(--ob-rust);
+  --ob-status-blocked-fg: var(--ob-paper); /* 4.6:1 on rust */
   --ob-status-at-risk: var(--ob-amber);
   --ob-status-watch: var(--ob-fg);
   --ob-status-on-track: var(--ob-fg);
@@ -49,6 +50,7 @@
     --ob-status-escalation-bg: var(--ob-lime);
     --ob-status-escalation-fg: var(--ob-ink);
     --ob-status-blocked: #e07a4f; /* rust lifted for contrast on ink */
+    --ob-status-blocked-fg: var(--ob-ink); /* paper on it is only 2.6:1; ink is 6.1:1 */
     color-scheme: dark;
   }
 }
@@ -105,4 +107,137 @@ h1, h2, h3 {
 :focus-visible {
   outline: 2px solid var(--ob-fg);
   outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------
+ * Pieces of the brief (Day 4). They use only the tokens above.
+ * ------------------------------------------------------------------- */
+
+:root {
+  /* The dark scoreboard strip: ink in light mode, a raised ink in dark. */
+  --ob-strip-bg: var(--ob-ink);
+  --ob-strip-fg: var(--ob-paper);
+  --ob-strip-number: var(--ob-lime);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ob-strip-bg: color-mix(in oklab, var(--ob-paper) 9%, var(--ob-ink));
+  }
+}
+
+/* A very faint film grain on the page background only, never behind text
+   blocks: tables and the strip have solid backgrounds of their own. */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+table {
+  background: var(--ob-bg);
+}
+
+/* Lime behind the headline number, like a highlighter. Ink text on lime. */
+.highlight {
+  background: var(--ob-lime);
+  color: var(--ob-ink);
+  padding: 0 0.15em;
+  border-radius: var(--radius-sm);
+}
+
+/* The scoreboard strip of big numbers. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--ob-strip-bg);
+  color: var(--ob-strip-fg);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.strip-cell {
+  padding: 16px;
+  border-right: 1px solid color-mix(in oklab, var(--ob-strip-fg) 18%, var(--ob-strip-bg));
+  border-bottom: 1px solid color-mix(in oklab, var(--ob-strip-fg) 18%, var(--ob-strip-bg));
+}
+.strip-number {
+  margin-top: 8px;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--ob-strip-number);
+}
+
+/* Status badges: a shape, a word and a colour, so colour is never the only signal. */
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--ob-fg);
+}
+.flag[data-tone="escalation"] {
+  background: var(--ob-status-escalation-bg);
+  color: var(--ob-status-escalation-fg);
+  border-color: var(--ob-status-escalation-bg);
+}
+.flag[data-tone="blocked"] {
+  background: var(--ob-status-blocked);
+  color: var(--ob-status-blocked-fg);
+  border-color: var(--ob-status-blocked);
+}
+.flag[data-tone="at-risk"] {
+  background: var(--ob-status-at-risk);
+  color: var(--ob-ink);
+  border-color: var(--ob-status-at-risk);
+}
+.flag[data-tone="watch"],
+.flag[data-tone="on-track"] {
+  background: transparent;
+  color: var(--ob-fg);
+}
+
+/* Buttons: thin ink border, fills with lime on hover. */
+.button {
+  border: 1px solid var(--ob-fg);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  background: var(--ob-bg);
+  color: var(--ob-fg);
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--ob-lime);
+  color: var(--ob-ink);
+  border-color: var(--ob-ink);
+}
+
+summary {
+  list-style-position: outside;
+}
+
+/* Hidden until a keyboard user tabs to it. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -40px;
+  padding: 6px 10px;
+  background: var(--ob-lime);
+  color: var(--ob-ink);
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus {
+  top: 8px;
 }

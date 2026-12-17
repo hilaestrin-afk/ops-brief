@@ -81,3 +81,30 @@ jobs:
             test-results/
             playwright-report/
           retention-days: 7
+
+  # The Docker image builds, and runs as it should: as a user with no rights,
+  # on a read-only file system. A separate job, not a required check.
+  docker:
+    name: Docker image runs read-only
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: docker build -t ops-brief:ci .
+      - name: Start it locked down, with no Jira login (demo mode)
+        run: |
+          docker run -d --name ob -p 3000:3000 --read-only --cap-drop ALL \
+            --security-opt no-new-privileges ops-brief:ci
+      - name: Every screen answers, the app can't write, and it isn't root
+        run: |
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:3000/api/health && break; sleep 1; done
+          for p in / /teams /okrs /rollouts /decisions /setup; do
+            curl -fs -o /dev/null "http://127.0.0.1:3000$p" || { echo "$p failed"; exit 1; }
+          done
+          curl -fs http://127.0.0.1:3000/ | grep -q "Keel weekly brief"
+          test "$(docker exec ob id -u)" != "0"
+          if docker exec ob touch /app/written 2>/dev/null; then echo "the file system is writable"; exit 1; fi
+      - if: failure()
+        run: docker logs ob

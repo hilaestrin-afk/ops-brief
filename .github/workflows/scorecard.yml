@@ -1,0 +1,51 @@
+name: OpenSSF Scorecard
+
+# OpenSSF Scorecard grades the repo's security habits (pinned actions, code
+# review, branch protection, signed releases and more) and publishes the
+# score behind the badge in the README. It reads only.
+#
+# The rules Scorecard sets for publishing are why this file looks bare: no
+# top-level env, write rights only in this one job, and only these actions.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
+  branch_protection_rule:
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      security-events: write # show findings in the Security tab
+      id-token: write # publish results for the badge
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: scorecard-results
+          path: results.sarif
+          retention-days: 5
+
+      - uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        if: always()
+        with:
+          sarif_file: results.sarif

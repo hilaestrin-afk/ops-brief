@@ -26,7 +26,7 @@ export default async function DecisionsPage() {
           </p>
         </div>
       ) : (
-        <div className="mt-8 overflow-x-auto">
+        <div className="relative mt-8 overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">Items waiting on a decision, the longest wait first</caption>
             <thead>

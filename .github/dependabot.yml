@@ -24,3 +24,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # The Docker base image is pinned to an exact build; Dependabot proposes newer ones.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

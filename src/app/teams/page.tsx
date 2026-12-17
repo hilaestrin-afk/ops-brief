@@ -30,7 +30,7 @@ export default async function TeamsPage() {
         </span>
       </p>
 
-      <div className="mt-4 overflow-x-auto">
+      <div className="relative mt-4 overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">Sprint health by team, teams that need a look first</caption>
           <thead>

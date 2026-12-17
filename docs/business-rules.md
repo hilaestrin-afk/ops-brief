@@ -39,6 +39,25 @@ escalation, blocked, at risk, stuck, watch. Within the same flag, customer
 impact comes first, then the older item. The rest wait under "Show all".
 Cross-team items and decisions have their own lists instead of a rank.
 
+**On the Open issues screen** all teams share one table, so the same order is
+used across teams: every escalation first, then blocked, and so on.
+
+## Last 7 days
+
+A strip above the table counts what moved in the 7 days up to today (today
+and the 6 days before it), in the company's time zone. Each number opens its
+list of items.
+
+- **Done:** items that reached Done this week.
+- **Started:** items in progress now that moved to In Progress this week.
+- **New:** items created this week.
+- **Overdue:** open items whose due date passed this week. Older misses are
+  still flagged as At risk in the table; this number shows only what slipped
+  this week.
+
+On the Keel demo every item was created on Dec 17, so "new" shows all 99.
+On a real Jira it shows the week's intake.
+
 ## Teams: sprint health
 
 - **During the sprint:** the share of the team's sprint items that are Done,
@@ -120,6 +139,7 @@ is written into the reason text so a reader isn't misled.
 | `src/rules/okrs.ts` | the OKR gap and the owner's call |
 | `src/rules/rollouts.ts` | release phases and flag cleanup |
 | `src/rules/decisions.ts` | decisions waiting |
+| `src/rules/last-seven-days.ts` | the Last 7 days counts |
 | `src/rules/dates.ts` | days, time zones and percentiles |
 
 Tests: `tests/rules-worked-examples.test.ts` (the Keel examples),

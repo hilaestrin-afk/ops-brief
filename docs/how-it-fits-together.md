@@ -25,7 +25,7 @@ so the rules and screens can't tell demo from live.
 | neither set | demo mode on the saved Keel snapshot |
 | only one set | stops and says which one is missing |
 
-## What's in the repo today (Day 3)
+## What's in the repo today (Day 4)
 
 | Folder or file | What it is |
 | --- | --- |
@@ -35,6 +35,11 @@ so the rules and screens can't tell demo from live.
 | `src/jira/` | the Jira reader: requests, field lookup, paging, cache ([how it works](jira-reader.md)) |
 | `src/rules/` | the business rules: items and today's date in, flags with reasons out ([how they work](business-rules.md)) |
 | `src/data/source.ts` | hands the screens demo or live items, so they never need to know which |
+| `src/views/` | turns the rules' results into what a screen shows: rows, counts, links to Jira |
+| `src/app/page.tsx` | the Open issues screen, the first page anyone sees ([how it reads](open-issues-screen.md)) |
+| `src/app/api/refresh/` | the Refresh button, rate limited |
+| `src/security/` and `src/proxy.ts` | the content security policy and the rate limiter ([details](ci-and-security.md)) |
+| `examples/` | ready-made settings files, such as Keel's for the live demo |
 | `src/setup/` and `/setup` | the setup check ([how it works](setup-check.md)) |
 | `src/app/` | the app's pages and the design tokens (`globals.css`) |
 | `tests/` | checks that run on every change |

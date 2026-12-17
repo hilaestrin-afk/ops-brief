@@ -65,7 +65,7 @@ describe("escalation", () => {
 describe("at risk", () => {
   it("flags overdue work, started or not", () => {
     const flags = run([item("A-1", { dueDate: "2026-12-15" })]).flagged[0]?.flags;
-    expect(flags?.[0]).toEqual({ kind: "at_risk", reasons: ["Overdue by 2 days (due 2026-12-15)."] });
+    expect(flags?.[0]).toEqual({ kind: "at_risk", reasons: ["Overdue by 2 days (due Dec 15)."] });
   });
 
   it("flags work due within 7 days only if it hasn't started", () => {

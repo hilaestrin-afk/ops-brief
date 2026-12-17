@@ -1,6 +1,10 @@
 /**
  * Reads the settings file from disk: OPS_BRIEF_CONFIG, or ./ops-brief.config.yaml.
  * Used only in live mode and by the setup check; demo mode never reads files.
+ *
+ * JIRA_SITE, when set, takes the place of jira.site in the file. That lets a
+ * public repo (like the Keel demo) keep its Jira address out of the code and
+ * set it in the host's settings instead.
  */
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -10,7 +14,10 @@ import { parseConfig } from "./load";
 
 export const DEFAULT_CONFIG_FILE = "ops-brief.config.yaml";
 
-export function loadConfig(file = process.env.OPS_BRIEF_CONFIG ?? DEFAULT_CONFIG_FILE): OpsBriefConfig {
+export function loadConfig(
+  file = process.env.OPS_BRIEF_CONFIG ?? DEFAULT_CONFIG_FILE,
+  env: Record<string, string | undefined> = process.env,
+): OpsBriefConfig {
   const fullPath = path.resolve(/*turbopackIgnore: true*/ process.cwd(), file);
   if (!existsSync(fullPath)) {
     throw new ConfigError(
@@ -18,5 +25,5 @@ export function loadConfig(file = process.env.OPS_BRIEF_CONFIG ?? DEFAULT_CONFIG
       file,
     );
   }
-  return parseConfig(readFileSync(fullPath, "utf8"), file);
+  return parseConfig(readFileSync(fullPath, "utf8"), file, { site: env.JIRA_SITE });
 }

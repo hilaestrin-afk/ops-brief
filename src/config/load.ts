@@ -25,7 +25,12 @@ function findSecretKeys(value: unknown, trail: string[] = []): string[] {
   return [];
 }
 
-export function parseConfig(text: string, source?: string): OpsBriefConfig {
+/** Values set outside the file, such as the JIRA_SITE environment variable. They win over the file. */
+export interface ConfigOverrides {
+  site?: string;
+}
+
+export function parseConfig(text: string, source?: string, overrides: ConfigOverrides = {}): OpsBriefConfig {
   let raw: unknown;
   try {
     raw = parseYaml(text) ?? {};
@@ -47,6 +52,13 @@ export function parseConfig(text: string, source?: string): OpsBriefConfig {
       ),
       source,
     );
+  }
+
+  const site = overrides.site?.trim();
+  if (site) {
+    const record = raw as Record<string, unknown>;
+    const jira = record.jira && typeof record.jira === "object" && !Array.isArray(record.jira) ? record.jira : {};
+    raw = { ...record, jira: { ...jira, site } };
   }
 
   const result = configSchema.safeParse(raw);

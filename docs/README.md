@@ -10,5 +10,6 @@ One short page per part. Read them in this order:
 6. [The Jira reader](jira-reader.md)
 7. [The setup check](setup-check.md)
 8. [The business rules](business-rules.md)
+9. [The Open issues screen](open-issues-screen.md)
 
-More pages arrive with the screens (Days 4 and 5).
+More pages arrive with the other screens (Day 5).

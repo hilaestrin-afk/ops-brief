@@ -33,6 +33,20 @@ doesn't fit, the app stops and lists each problem in a sentence, for example:
 A misspelt setting is an error, not silently ignored, because a silently
 ignored setting means a rule quietly uses the default and nobody notices.
 
+## The Jira address from the host
+
+`jira.site` can also come from an environment variable, `JIRA_SITE`. When
+it's set, it wins over the file. That lets a public fork keep its company's
+Jira address out of the repo: the file names the projects and rules, and the
+host (Vercel, Docker) holds the address next to the login.
+
+The address is checked the same way either way: it has to start with
+`https://`.
+
+To point the app at a settings file with another name, set
+`OPS_BRIEF_CONFIG`. The Keel demo, for example, runs live with
+`OPS_BRIEF_CONFIG=examples/keel.config.yaml`.
+
 ## Secrets never go here
 
 If any key looks like a secret (`token`, `password`, `api_key` and so on),

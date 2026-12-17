@@ -10,7 +10,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-bg text-fg antialiased">{children}</body>
+      <body className="grain min-h-screen bg-bg text-fg antialiased">
+        <a href="#main" className="skip-link mono text-xs">
+          Skip to the brief
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

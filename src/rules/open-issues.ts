@@ -22,7 +22,7 @@
  */
 import type { OpsBriefConfig } from "../config/schema";
 import type { WorkItem } from "../domain/types";
-import { daysBetween, finishedOn, localDate, percentile, plural } from "./dates";
+import { daysBetween, finishedOn, localDate, percentile, plural, shortDate } from "./dates";
 import type { Flag, FlaggedItem } from "./types";
 
 export interface OpenIssuesInput {
@@ -154,7 +154,11 @@ export function evaluateOpenIssues({ items, history, config, today }: OpenIssues
       return other?.team && item.team && other.team !== item.team;
     });
     if (otherTeamBlocker) conditions.push(`blocked by another team (${otherTeamBlocker.key})`);
-    else if (blocked) conditions.push(matching(item, blockedLabels).length ? `blocked (${matching(item, blockedLabels).join(", ")})` : "blocked");
+    else if (blocked) {
+      // Name the label only when it says more than "blocked" itself.
+      const named = matching(item, blockedLabels).filter((l) => l.toLowerCase() !== "blocked");
+      conditions.push(named.length ? `blocked (${named.join(", ")})` : "blocked");
+    }
     const fixed = matching(item, fixedDateLabels);
     if (fixed.length) conditions.push(`a fixed outside date (${fixed.join(", ")})`);
     const waiting = waitingOn.get(item.key)?.size ?? 0;
@@ -171,10 +175,10 @@ export function evaluateOpenIssues({ items, history, config, today }: OpenIssues
     if (item.dueDate) {
       const daysLeft = daysBetween(today, item.dueDate);
       if (daysLeft < 0) {
-        flags.push({ kind: "at_risk", reasons: [`Overdue by ${plural(-daysLeft, "day")} (due ${item.dueDate}).`] });
+        flags.push({ kind: "at_risk", reasons: [`Overdue by ${plural(-daysLeft, "day")} (due ${shortDate(item.dueDate)}).`] });
       } else if (daysLeft <= rules.at_risk.due_within_days && item.statusCategory === "todo") {
         const when = daysLeft === 0 ? "today" : `in ${plural(daysLeft, "day")}`;
-        flags.push({ kind: "at_risk", reasons: [`Due ${when} (${item.dueDate}) and not started.`] });
+        flags.push({ kind: "at_risk", reasons: [`Due ${when} (${shortDate(item.dueDate)}) and not started.`] });
       }
     }
 

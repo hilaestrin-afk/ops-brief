@@ -1,5 +1,5 @@
 /** The Teams, OKRs, Rollouts and Decisions screens, built from the saved Keel snapshot of Dec 17, 2026. */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { demoConfig, demoSnapshot, demoToday } from "@/demo";
@@ -136,10 +136,10 @@ describe("the screens' code", () => {
     const roots = ["../src/app", "../src/components"].map((p) => path.resolve(import.meta.dirname, p));
     const offenders: string[] = [];
     const walk = (dir: string) => {
-      for (const name of readdirSync(dir)) {
-        const full = path.join(dir, name);
-        if (statSync(full).isDirectory()) walk(full);
-        else if (name.endsWith(".tsx") && /\bstyle=\{/.test(readFileSync(full, "utf8"))) offenders.push(full);
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name.endsWith(".tsx") && /\bstyle=\{/.test(readFileSync(full, "utf8"))) offenders.push(full);
       }
     };
     roots.forEach(walk);

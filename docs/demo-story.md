@@ -1,7 +1,7 @@
 # The 2-minute demo
 
 A script for showing Ops Brief to a hiring manager or an R&D leader. Open
-the live demo (or `npm run dev`) and go through it in this order.
+the [live demo](https://ops-brief-vert.vercel.app) (or `npm run dev`) and go through it in this order.
 
 ## 0:00 The problem (15 seconds)
 

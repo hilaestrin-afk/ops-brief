@@ -17,8 +17,9 @@ and every flag says why.
 
 <!-- Screenshot goes here once the live demo is up. -->
 
-**Live demo:** coming once the first public link is deployed. It shows Keel,
-a made-up security company with 12 teams, read live from Jira.
+**Live demo:** https://ops-brief-vert.vercel.app shows Keel, a made-up
+security company with 12 teams, read live from Jira. Links to Jira items open
+Jira's sign-in page, because the Keel Jira project is private.
 
 What you'll see: how many items need a push this week and across how many
 teams, a strip of escalations, blocked, at risk and decisions, what moved in

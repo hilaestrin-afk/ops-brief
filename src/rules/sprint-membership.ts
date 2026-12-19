@@ -28,7 +28,7 @@ export interface Membership {
   estimated: boolean;
 }
 
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+export const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The day a Jira timestamp falls on in the company's time zone. A bare date stays as it is. */
 export function dayOf(value: string, timeZone: string): string {

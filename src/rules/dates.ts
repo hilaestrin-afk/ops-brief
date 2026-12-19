@@ -61,6 +61,23 @@ export function finishedOn(item: { statusCategory: string; resolvedAt: string | 
   return when ? localDate(when, timeZone) : null;
 }
 
+/**
+ * A clock time people read, with its time zone named, so "23:05" can't be
+ * mistaken for the reader's own clock: "23:05 GMT+2", or with the date
+ * "Dec 19, 23:05 GMT+2".
+ */
+export function clockTime(moment: Date | string, timeZone: string, withDate = false): string {
+  const date = typeof moment === "string" ? new Date(moment) : moment;
+  return date.toLocaleString("en-US", {
+    ...(withDate ? { month: "short", day: "numeric" } : {}),
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZoneName: "short",
+    timeZone,
+  });
+}
+
 /** "2026-12-23" becomes "Dec 23", for sentences people read. */
 export function shortDate(date: string): string {
   return new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });

@@ -4,7 +4,8 @@
  * 1. Ask for just the ids that match the search (up to 5,000 per page,
  *    following Jira's page token until the last page).
  * 2. Fetch the details for those ids 100 at a time, asking only for the
- *    fields Ops Brief uses.
+ *    fields Ops Brief uses and each item's recent change history (only the
+ *    sprint moves in it are kept).
  *
  * Keel's 99 items take 2 requests. A company with 3,000 items takes 31.
  */
@@ -77,7 +78,8 @@ export async function readIssues(http: JiraHttp, ids: string[], fields: string[]
   // The http client keeps at most 4 of these in flight.
   const results = await Promise.all(
     chunks.map((chunk) =>
-      http.readPost<BulkResult>("/rest/api/3/issue/bulkfetch", { issueIdsOrKeys: chunk, fields }),
+      // The change history tells work planned at a sprint's start from work added later.
+      http.readPost<BulkResult>("/rest/api/3/issue/bulkfetch", { issueIdsOrKeys: chunk, fields, expand: ["changelog"] }),
     ),
   );
   return results.flatMap((r) => {

@@ -9,7 +9,10 @@ week, and why?
    count sits on a lime highlight so it's the first thing the eye lands on.
 2. **The number strip.** Escalations, blocked, at risk, stuck or watch, and
    decisions waiting, on a dark band.
-3. **Last 7 days.** Done, started, new and overdue. Each number opens its list.
+3. **Last 7 days.** Done, started & still active, new and overdue. Each number
+   opens its list. "Started & still active" counts work moved to In Progress
+   this week that is still in progress; work started and finished in the same
+   week counts once, as done, and a note under the strip says so.
    How they're counted: [business rules](business-rules.md#last-7-days).
 4. **Needs attention.** One row per flagged item: its status, the item, the
    team, the reason it's here and its due date. Most urgent first. Other flags

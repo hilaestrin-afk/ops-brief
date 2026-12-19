@@ -46,7 +46,7 @@ export interface OpenIssuesView {
   headline: { count: number; rest: string };
   subline: string;
   strip: StripNumber[];
-  week: { range: string; counts: WeekCount[] };
+  week: { range: string; counts: WeekCount[]; note: string };
   /** Top flags per team, the brief itself. */
   rows: AttentionRow[];
   /** Flagged items past the per-team limit, for "Show all". */
@@ -91,10 +91,14 @@ function weekItems(items: WorkItem[], site: string | undefined) {
   return items.map((i) => ({ key: i.key, summary: i.summary, team: i.team, url: jiraUrl(site, i.key) }));
 }
 
+/** What the week's numbers count, in a sentence, so no number reads two ways. */
+export const WEEK_NOTE =
+  "Started counts work moved to In Progress this week that is still in progress. Work started and finished in the same week counts once, as done.";
+
 function weekCounts(week: LastSevenDays, site: string | undefined): WeekCount[] {
   return [
     { id: "done", label: "done", value: week.done.length, items: weekItems(week.done, site) },
-    { id: "started", label: "started", value: week.started.length, items: weekItems(week.started, site) },
+    { id: "started", label: "started & still active", value: week.started.length, items: weekItems(week.started, site) },
     { id: "added", label: "new", value: week.added.length, items: weekItems(week.added, site) },
     { id: "overdue", label: "overdue", value: week.overdue.length, items: weekItems(week.overdue, site) },
   ];
@@ -143,6 +147,7 @@ export function buildOpenIssuesView(result: RulesResult, items: WorkItem[], conf
     week: {
       range: `${shortDate(result.lastWeek.from)} to ${shortDate(result.lastWeek.to)}`,
       counts: weekCounts(result.lastWeek, site),
+      note: WEEK_NOTE,
     },
     rows,
     moreRows,

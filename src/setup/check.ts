@@ -61,7 +61,8 @@ export function analyzeItems(items: WorkItem[], config: OpsBriefConfig) {
   ].map((sig) => ({ ...sig, matches: hasLabel(sig.labels) }));
 
   let sprints: CheckLine;
-  const usesLabels = config.sprints.source === "labels" || (config.sprints.source === "auto" && !items.some((i) => i.sprint));
+  const usesLabels =
+    config.sprints.source === "labels" || (config.sprints.source === "auto" && !items.some((i) => i.sprint || (i.sprints?.length ?? 0) > 0));
   if (usesLabels) {
     const prefix = config.sprints.label_prefix;
     const found = new Set(items.flatMap((i) => i.labels.filter((l) => l.startsWith(prefix))));
@@ -74,8 +75,9 @@ export function analyzeItems(items: WorkItem[], config: OpsBriefConfig) {
           ? { level: "warn", text: `Sprint labels with no dates in the settings file: ${missing.join(", ")}.` }
           : { level: "ok", text: `Sprints come from labels: ${found.size} sprint labels, all with dates.` };
   } else {
-    const names = new Set(items.map((i) => i.sprint?.name).filter(Boolean));
-    sprints = { level: "ok", text: `Sprints come from Jira: ${names.size} sprints found on items.` };
+    // Told apart by Jira's sprint id: two teams can each have a "Sprint 24".
+    const ids = new Set(items.flatMap((i) => (i.sprints ?? (i.sprint ? [i.sprint] : [])).map((s) => s.id)));
+    sprints = { level: "ok", text: `Sprints come from Jira: ${ids.size} sprints found on items.` };
   }
 
   return {

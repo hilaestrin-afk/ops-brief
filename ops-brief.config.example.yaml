@@ -28,6 +28,7 @@ sprints:
   label_prefix: sprint-
   dates:                   # needed only when sprints come from labels
     - { label: sprint-1, start: 2026-12-10, end: 2026-12-23 }
+  scope_at_start: history  # history = the plan is read from each item's history; listed = only for imported data
 
 fields:
   start_date: Start date   # field names, looked up by name on your site
@@ -74,8 +75,7 @@ rules:
   sprint_health:
     measure: items         # items or points
     behind_points: 20
-    on_track_min: 80
-    on_track_max: 115
+    on_track_min: 80       # share of the work planned at the start, finished by the last day
     concern_below: 65
     trend_sprints: 3
   okrs:

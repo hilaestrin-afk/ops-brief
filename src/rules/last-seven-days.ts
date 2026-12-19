@@ -9,8 +9,9 @@
  *
  * - Done: finished in the week (resolution date, or the last status change
  *   when Jira left the resolution date empty).
- * - Started: In Progress now, and moved there during the week. An item that
- *   started and finished in the same week counts once, as done.
+ * - Started & still active: In Progress now, and moved there during the week.
+ *   An item that started and finished in the same week counts once, as done,
+ *   so the screen labels this number "started & still active" and says so.
  * - New: created in the week.
  * - Overdue: not done, and its due date passed during the week, so it went
  *   overdue in the last 7 days. Items overdue for longer are already in the

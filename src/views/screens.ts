@@ -9,6 +9,8 @@ import { statusStyles, type FlagLevel } from "../design/status";
 import type { RulesResult } from "../rules";
 import { plural, shortDate } from "../rules/dates";
 import { NO_TEAM } from "../rules/brief";
+import { MISSING_ESTIMATE_POINTS } from "../rules/estimates";
+import type { TeamSprintHealth } from "../rules/sprint-health";
 import { jiraUrl } from "./open-issues";
 
 export interface Badge {
@@ -52,7 +54,7 @@ export interface TeamRow {
   numbers: string | null;
   bar: ProgressBar | null;
   reason: string;
-  /** Finished sprints, oldest first, e.g. "sprint-1 82%". */
+  /** Finished sprints, oldest first, e.g. "sprint-1: 7 of 10 planned finished (70%)". */
   closed: string[];
   /** How many of the team's items are on the Open issues brief. */
   flagged: number;
@@ -61,10 +63,28 @@ export interface TeamRow {
 export interface TeamsView {
   headline: string;
   subline: string;
+  /** Said on screen when finished sprints are judged on what they list now, not on their history. */
+  scopeNote: string | null;
   rows: TeamRow[];
 }
 
-export function buildTeamsView(result: RulesResult): TeamsView {
+/** Shown when `sprints.scope_at_start: listed`, so nobody takes those numbers for history-based ones. */
+export const LISTED_SCOPE_NOTE =
+  "In this demo, a finished sprint's plan is the work the sprint lists now. Its items were made during Sprint 1, so their history can't show what was planned at the start. A real team's plan comes from each item's Jira history.";
+
+/** "sprint-1: 7 of 10 planned finished (70%), 2 added later". */
+function closedText(x: TeamSprintHealth["closed"][number]): string {
+  const added = x.added > 0 ? `, ${x.added} added later` : "";
+  return `${x.sprint}: ${x.finished} of ${x.committed} planned finished (${Math.round(x.finishedPct)}%)${added}`;
+}
+
+/** One sentence on how much of a number rests on the missing-estimate rule, or "". */
+export function estimatesNote(missing: number, itemCount: number, what: string): string {
+  if (missing === 0) return "";
+  return ` ${missing} of ${plural(itemCount, what)} ${missing === 1 ? "has" : "have"} no estimate, and each counts as ${MISSING_ESTIMATE_POINTS} point.`;
+}
+
+export function buildTeamsView(result: RulesResult, config?: OpsBriefConfig): TeamsView {
   const flaggedByTeam = new Map(result.brief.map((t) => [t.team, t.shown.length + t.more.length]));
   // The team furthest behind gets the lime bar.
   const behind = result.sprints
@@ -82,7 +102,7 @@ export function buildTeamsView(result: RulesResult): TeamsView {
       numbers: c ? `${c.done} of ${c.total} done` : null,
       bar: c ? { donePct: round(c.donePct), timePct: round(c.timePct), notice: s.team === worst } : null,
       reason: s.callout?.reason ?? c?.reason ?? "No sprint in progress for this team.",
-      closed: s.closed.map((x) => `${x.sprint} ${Math.round(x.finishedPct)}%`),
+      closed: s.closed.map(closedText),
       flagged: flaggedByTeam.get(s.team) ?? 0,
     };
   });
@@ -93,6 +113,17 @@ export function buildTeamsView(result: RulesResult): TeamsView {
 
   const watching = rows.filter((r) => rank(r) < 2).length;
   const sprintName = result.sprints.find((s) => s.current)?.current?.sprint;
+  const currents = result.sprints.map((s) => s.current).filter((c) => c !== null);
+  const pointsNote = currents.some((c) => c.unit === "points")
+    ? estimatesNote(
+        currents.reduce((n, c) => n + c.missingEstimates, 0),
+        currents.reduce((n, c) => n + c.itemCount, 0),
+        "sprint item",
+      )
+    : "";
+  const estimatedNote = result.sprints.some((s) => s.closed.some((c) => c.estimated))
+    ? " Some finished sprints have no Jira history, so the work planned at their start is taken from the items they list now."
+    : "";
   return {
     headline:
       rows.length === 0 || (!sprintName && watching === 0)
@@ -103,8 +134,9 @@ export function buildTeamsView(result: RulesResult): TeamsView {
             : `All ${plural(rows.length, "team")} are on track`
           : `${watching} of ${plural(rows.length, "team")} ${watching === 1 ? "is" : "are"} behind`,
     subline: sprintName
-      ? `Work done against time passed in ${sprintName}. More than 20 points behind is Watch, an early warning, not a verdict.`
-      : "Sprint progress shows here once a sprint is under way.",
+      ? `Work done against time passed in ${sprintName}. More than 20 points behind is Watch, an early warning, not a verdict. A finished sprint is judged on the work planned at its start.${pointsNote}${estimatedNote}`
+      : `Sprint progress shows here once a sprint is under way.${estimatedNote}`,
+    scopeNote: config?.sprints.scope_at_start === "listed" ? LISTED_SCOPE_NOTE : null,
     rows,
   };
 }
@@ -163,6 +195,14 @@ export function buildOkrsView(result: RulesResult, items: WorkItem[], config: Op
       a.key.localeCompare(b.key, undefined, { numeric: true }),
   );
 
+  const checks = result.okrs.map((o) => o.today).filter((t) => t !== null);
+  const pointsNote = checks.some((t) => t.unit === "points")
+    ? estimatesNote(
+        checks.reduce((n, t) => n + t.missingEstimates, 0),
+        checks.reduce((n, t) => n + t.itemCount, 0),
+        "child item",
+      )
+    : "";
   const flagged = result.okrs.filter((o) => o.level !== "on_track").length;
   const behindNow = result.okrs.filter((o) => o.level === "on_track" && o.weeksBehind > 0).length;
   const weeks = config.rules.okrs.weeks_behind;
@@ -178,7 +218,7 @@ export function buildOkrsView(result: RulesResult, items: WorkItem[], config: Op
         ? `Each open ${config.rules.okrs.objective_type} is an objective. Give it a start date, a due date and child items to see it here.`
         : `${plural(result.okrs.length, "objective")}. Child items done against time passed.${
             behindNow ? ` ${behindNow} ${behindNow === 1 ? "is" : "are"} behind this week and get flagged if still behind next week.` : ""
-          }`,
+          }${pointsNote}`,
     rows,
   };
 }

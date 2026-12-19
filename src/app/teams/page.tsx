@@ -12,11 +12,12 @@ export default async function TeamsPage() {
   const screen = await loadScreen();
   if (!screen.ok) return <ScreenNotice title={screen.title} lines={screen.lines} />;
   const { data, result, now } = screen;
-  const view = buildTeamsView(result);
+  const view = buildTeamsView(result, data.config);
 
   return (
     <main id="main" className="mx-auto max-w-5xl px-5 py-8 md:px-8">
       <ScreenTop screen="Teams" data={data} now={now} headline={view.headline} subline={view.subline} />
+      {view.scopeNote && <p className="mt-2 text-sm text-muted">{view.scopeNote}</p>}
 
       <p className="mono mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         <span>

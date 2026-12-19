@@ -15,7 +15,9 @@ One row per team, the teams that need a look first. Each row shows:
   Done, the short upright line is how much of the sprint's time has passed.
   When the fill sits left of the line, the team is behind. The numbers sit next
   to the bar so nobody has to read a length.
-- **Why.** The reason in words, and how the team's last sprints ended.
+- **Why.** The reason in words, and how the team's last sprints ended, judged
+  on the work planned at each sprint's start ("sprint-1: 7 of 10 planned
+  finished (70%), 2 added later").
 - **Flagged.** How many of the team's items are on the Open issues screen.
 
 Only one bar is lime: the team furthest behind. Lime means "look here first",
@@ -29,8 +31,8 @@ name does that job.
 
 One row per objective (an epic that has a start and due date). The bar is
 the same as on Teams: work done against time passed. Work done is weighed by
-story points, and an item with no points counts as 1; the screen's footnote
-says which way it's counting. An objective is flagged
+story points, and an item with no estimate counts as 1 point, the same as on
+Teams; the screen's footnote says how many items have no estimate. An objective is flagged
 Watch or At risk only after it has been behind for **two weekly checks in a
 row**, so one slow week doesn't raise an alarm. The owner's call, read from a
 label such as `okr-on-track`, sits in its own column so the reader can compare

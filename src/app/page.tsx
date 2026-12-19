@@ -220,6 +220,7 @@ function Brief({
             <WeekNumber key={c.id} count={c} />
           ))}
         </div>
+        <p className="mt-2 text-xs text-muted">{view.week.note}</p>
       </section>
 
       <section aria-labelledby="attention-heading" className="mt-10">

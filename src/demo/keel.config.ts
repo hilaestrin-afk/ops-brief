@@ -22,4 +22,8 @@ sprints:
     - { label: sprint-5, start: 2027-02-15, end: 2027-02-26 }
     - { label: sprint-6, start: 2027-03-01, end: 2027-03-12 }
     - { label: sprint-7, start: 2027-03-15, end: 2027-03-26 }
+  # Keel's items were all made on Dec 17, during Sprint 1, so their history
+  # would say none of Sprint 1 was planned at its start. A real company
+  # leaves this out and the plan comes from each item's history.
+  scope_at_start: listed
 `;

@@ -43,10 +43,15 @@ describe("the Open issues screen on Keel", () => {
     expect(view.week.range).toBe("Dec 11 to Dec 17");
     expect(view.week.counts.map((c) => [c.label, c.value])).toEqual([
       ["done", 17],
-      ["started", 34],
+      ["started & still active", 34],
       ["new", 99],
       ["overdue", 0],
     ]);
+  });
+
+  it("says what the started number counts, so it can't be misread", () => {
+    expect(view.week.note).toContain("still in progress");
+    expect(view.week.note).toContain("counts once, as done");
   });
 
   it("has no Jira links when the settings have no Jira address", () => {

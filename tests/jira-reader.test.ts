@@ -57,6 +57,8 @@ describe("reading Keel", () => {
     expect(fields).not.toContain("description");
     expect(fields).not.toContain("assignee");
     expect(fields).not.toContain("comment");
+    // The change history, to tell work planned at a sprint's start from work added later.
+    expect((bulk.body as { expand?: string[] }).expand).toEqual(["changelog"]);
   });
 
   it("follows page tokens to the last page and fetches details 100 at a time", async () => {

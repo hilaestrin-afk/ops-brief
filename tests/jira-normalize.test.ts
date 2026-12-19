@@ -27,8 +27,8 @@ const base = {
     { type: { inward: "is blocked by", outward: "blocks" }, outwardIssue: { key: "PAY-3", fields: { status: { statusCategory: { key: "done" } } } } },
   ],
   customfield_10020: [
-    { name: "Sprint 1", state: "closed", startDate: "2026-11-01", endDate: "2026-11-14" },
-    { name: "Sprint 2", state: "active", startDate: "2026-11-15", endDate: "2026-11-28" },
+    { id: 101, name: "Sprint 1", state: "closed", startDate: "2026-11-01", endDate: "2026-11-14" },
+    { id: 102, name: "Sprint 2", state: "active", startDate: "2026-11-15", endDate: "2026-11-28" },
   ],
   customfield_10016: 5,
   description: "should be dropped",
@@ -55,7 +55,7 @@ describe("turning a Jira issue into a work item", () => {
       startDate: "2026-12-01",
       dueDate: "2026-12-20",
       points: 5,
-      sprint: { name: "Sprint 2", state: "active" },
+      sprint: { id: "102", name: "Sprint 2", state: "active" },
     });
     expect(item.links).toEqual([
       { relation: "is blocked by", key: "PAY-2", open: true },
@@ -63,6 +63,47 @@ describe("turning a Jira issue into a work item", () => {
     ]);
     expect(JSON.stringify(item)).not.toContain("someone@example.com");
     expect(JSON.stringify(item)).not.toContain("should be dropped");
+  });
+
+  it("keeps every sprint the item was in, by Jira's sprint id, not only the current one", () => {
+    // Carried over from Sprint 1 to Sprint 2: Sprint 1 must still count it as planned and unfinished.
+    const item = normalizeIssue({ key: "PAY-1", fields: base }, map, config);
+    expect(item.sprints?.map((s) => [s.id, s.name, s.state])).toEqual([
+      ["101", "Sprint 1", "closed"],
+      ["102", "Sprint 2", "active"],
+    ]);
+  });
+
+  it("keeps only the sprint moves from Jira's change history, and nothing about who made them", () => {
+    const changelog = {
+      total: 3,
+      histories: [
+        {
+          created: "2026-11-20T09:00:00.000+0000",
+          author: { emailAddress: "someone@example.com" },
+          items: [{ field: "Sprint", fieldId: "customfield_10020", from: "101", fromString: "Sprint 1", to: "101, 102", toString: "Sprint 1, Sprint 2" }],
+        },
+        {
+          created: "2026-11-03T09:00:00.000+0000",
+          items: [{ field: "labels", fieldId: "labels", fromString: "blocked", toString: "blocked sprint-1" }],
+        },
+        { created: "2026-11-02T09:00:00.000+0000", items: [{ field: "summary", fromString: "a", toString: "b" }] },
+      ],
+    };
+    const item = normalizeIssue({ key: "PAY-1", fields: base, changelog }, map, config);
+    expect(item.sprintChanges).toEqual([
+      { at: "2026-11-03T09:00:00.000+0000", kind: "label", from: [], to: ["sprint-1"] },
+      { at: "2026-11-20T09:00:00.000+0000", kind: "jira", from: ["101"], to: ["101", "102"] },
+    ]);
+    // All 3 changes came back, so the history is complete from creation.
+    expect(item.historyFrom).toBe(base.created);
+    expect(JSON.stringify(item)).not.toContain("someone@example.com");
+  });
+
+  it("marks history as partial when Jira sent only the latest changes", () => {
+    const changelog = { total: 250, histories: [{ created: "2026-11-20T09:00:00.000+0000", items: [] }] };
+    expect(normalizeIssue({ key: "PAY-1", fields: base, changelog }, map, config).historyFrom).toBe("2026-11-20T09:00:00.000+0000");
+    expect(normalizeIssue({ key: "PAY-1", fields: base }, map, config).historyFrom).toBeNull();
   });
 
   it("groups statuses by Jira's category, whatever they are called", () => {

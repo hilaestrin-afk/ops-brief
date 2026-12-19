@@ -29,7 +29,7 @@ describe("the brief as text", () => {
   });
 
   it("adds the last 7 days and the decisions waiting", () => {
-    expect(text).toContain("Last 7 days (Dec 11 to Dec 17)\n- 17 done, 34 started");
+    expect(text).toContain("Last 7 days (Dec 11 to Dec 17)\n- 17 done, 34 started & still active");
     expect(text).toContain("Decisions waiting\n- KAN-61 ");
   });
 

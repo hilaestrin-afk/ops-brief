@@ -80,7 +80,9 @@ default you can change in the settings file. In short:
 - **Decision needed:** the `decision-needed` label.
 
 Full details and the reasons behind each number:
-[docs/business-rules.md](docs/business-rules.md).
+[docs/business-rules.md](docs/business-rules.md). The rules every metric
+follows, such as judging a sprint on the work planned at its start and telling
+sprints apart by Jira's id: [docs/metric-rules.md](docs/metric-rules.md).
 
 ## Run the Keel demo live
 

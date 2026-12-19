@@ -63,13 +63,22 @@ On a real Jira it shows the week's intake.
 - **During the sprint:** the share of the team's sprint items that are Done,
   against the share of sprint days passed. More than 20 points behind is
   Watch. It's an early warning, not a verdict.
-- **After the sprint:** the share of planned items finished by the sprint's
-  last day. 80% to 115% is On track, 65% to 80% is Watch, below 65% is Concern.
+- **After the sprint:** of the work planned when the sprint started, the share
+  finished by the sprint's last day. 80% or more is On track, 65% to 80% is
+  Watch, below 65% is Concern. The plan is what was in the sprint at the end
+  of its first day, read from each item's Jira history. Work carried over to
+  the next sprint counts as planned and not finished in the sprint it left.
+  Work added later is shown on its own ("2 added later") and never changes the
+  share, so the share can't pass 100%. Work taken out before the end stays in
+  the plan, as not finished.
 - **Callouts:** a team is called out only when its last 3 finished sprints
   all missed, so one bad sprint doesn't put anyone on the spot.
 
-Counts use items. Set `rules.sprint_health.measure: points` to use story
-points instead.
+Sprints are told apart by Jira's sprint id, so two teams' "Sprint 24" never
+share dates. Counts use items. Set `rules.sprint_health.measure: points` to
+use story points instead; an item with no estimate counts as 1 point, the same
+rule as OKRs, and the screen says how many items have none. Why these rules:
+[Rules for numbers people can trust](metric-rules.md).
 
 Keel on Dec 17, day 8 of 14 of Sprint 1: Detection Engine has 1 of 6 items
 Done (17%), about 33 points behind the time passed, so it's on Watch. DevOps
@@ -83,8 +92,9 @@ merges them:
 
 - **The computed gap:** the share of its child items that are Done, weighed by
   story points, against the share of time passed between its start and due
-  dates. An item with no points counts as 1, so a project that doesn't use
-  points simply counts items (`rules.okrs.measure: items` does that on
+  dates. An item with no estimate counts as 1 point (an estimate of 0 counts
+  as 0), the same rule as Teams, and the screen says how many items have no
+  estimate. A project that doesn't use points simply counts items (`rules.okrs.measure: items` does that on
   purpose; `fields.story_points` names the field if it isn't "Story Points"
   or "Story point estimate"). More than 15
   points behind is At risk, 10 to 15 is Watch. It's flagged only when it has

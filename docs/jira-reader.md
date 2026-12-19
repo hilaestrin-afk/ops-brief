@@ -34,8 +34,12 @@ warns you if the user you gave it can change items.
    finished in the last `history_days` (90 by default), plus your
    `extra_filter`.
 3. **Fetch the details.** The reader asks for the items 100 at a time, and only
-   for the 15 or so fields the rules use. Descriptions, comments, people and
-   attachments are never requested.
+   for the 15 or so fields the rules use, plus each item's recent change
+   history. From the history it keeps only when the item joined or left a
+   sprint (or gained or lost a sprint label), so a finished sprint can be
+   judged on the work planned at its start. Who made each change, and every
+   other change, is dropped at once. Descriptions, comments and attachments
+   are never requested.
 4. **Shrink each item.** `src/jira/normalize.ts` turns Jira's large answer into
    one small `WorkItem` and drops the rest.
 
@@ -47,7 +51,7 @@ For Keel's 99 items that's 2 requests. A company with 3,000 items needs 31.
 | --- | --- |
 | Status | Jira's own three groups (To Do, In Progress, Done), whatever your statuses are called |
 | Team | a field, a component, or a label like `team-payments` |
-| Sprint | real Jira sprints, or labels like `sprint-3` with dates in the settings |
+| Sprint | real Jira sprints, by Jira's sprint id, or labels like `sprint-3` with dates in the settings. Every sprint an item lists is kept, not only the current one |
 | Dates | Start date and Due date fields, by name |
 | Points | the Story Points or Story point estimate field, if your site has one |
 

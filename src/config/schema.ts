@@ -72,6 +72,13 @@ const sprintsSchema = z.strictObject({
   label_prefix: z.string().default("sprint-"),
   /** Dates for each sprint label, used when sprints come from labels. */
   dates: z.array(sprintDates).default([]),
+  /**
+   * How to find the work planned at a sprint's start.
+   * history: from each item's change history (the right answer for real teams).
+   * listed: the work a sprint lists now counts as planned from its start. Only
+   * for data imported or made up after the sprint began, like the Keel demo.
+   */
+  scope_at_start: z.enum(["history", "listed"]).default("history"),
 });
 
 const fieldsSchema = z.strictObject({
@@ -143,7 +150,6 @@ const rulesSchema = z.strictObject({
       measure: z.enum(["items", "points"]).default("items"),
       behind_points: percent.default(20),
       on_track_min: percent.default(80),
-      on_track_max: percent.default(115),
       concern_below: percent.default(65),
       trend_sprints: z.number().int().min(1).max(10).default(3),
     })

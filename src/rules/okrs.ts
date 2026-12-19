@@ -3,8 +3,9 @@
  *
  * Two things side by side, never merged:
  * - The computed gap: the share of its child items that are Done, weighed by
- *   story points (an item with none counts as 1; the `measure` setting can
- *   count every item the same instead), against
+ *   story points (an item with no estimate counts as 1 point, the same rule
+ *   as the Teams screen, see estimates.ts; the `measure` setting can count
+ *   every item the same instead), against
  *   the share of time passed between its start and due dates. More than 15
  *   points behind is At risk, 10 to 15 is Watch. It's flagged only when it
  *   has stayed behind at each weekly check for 2 weeks in a row (the
@@ -18,6 +19,7 @@
 import type { OpsBriefConfig } from "../config/schema";
 import type { WorkItem } from "../domain/types";
 import { addDays, finishedOn, localDate, shareOfTimePassed } from "./dates";
+import { missingEstimates, totalWeight, unitFor } from "./estimates";
 
 export type OkrLevel = "on_track" | "watch" | "at_risk";
 export type OwnerCall = "on_track" | "at_risk" | "off_track";
@@ -28,6 +30,9 @@ export interface OkrCheck {
   unit: "points" | "items";
   done: number;
   total: number;
+  /** Child items counted, and how many have no estimate (each counted as 1 point when the unit is points). */
+  itemCount: number;
+  missingEstimates: number;
   donePct: number;
   timePct: number;
   gapPoints: number;
@@ -58,20 +63,22 @@ function check(epic: WorkItem, children: WorkItem[], date: string, config: OpsBr
   if (!epic.startDate || !epic.dueDate || date < epic.startDate) return null;
   const existing = children.filter((c) => localDate(c.created, tz) <= date);
   if (existing.length === 0) return null;
-  const unit = config.rules.okrs.measure === "points" && children.some((c) => typeof c.points === "number") ? "points" : "items";
-  const weight = (c: WorkItem) => (unit === "points" && typeof c.points === "number" && c.points > 0 ? c.points : 1);
-  const total = existing.reduce((sum, c) => sum + weight(c), 0);
-  const done = existing
-    .filter((c) => {
+  const unit = unitFor(config.rules.okrs.measure, children);
+  const total = totalWeight(existing, unit);
+  if (total === 0) return null;
+  const done = totalWeight(
+    existing.filter((c) => {
       const finished = finishedOn(c, tz);
       return finished !== null && finished <= date;
-    })
-    .reduce((sum, c) => sum + weight(c), 0);
+    }),
+    unit,
+  );
   const donePct = (done / total) * 100;
   const timePct = shareOfTimePassed(epic.startDate, epic.dueDate, date);
   const gapPoints = timePct - donePct;
   const level: OkrLevel = gapPoints > at_risk_points ? "at_risk" : gapPoints >= watch_points ? "watch" : "on_track";
-  return { date, unit, done, total, donePct, timePct, gapPoints, level };
+  const missing = missingEstimates(existing).missing;
+  return { date, unit, done, total, itemCount: existing.length, missingEstimates: missing, donePct, timePct, gapPoints, level };
 }
 
 function ownerCall(epic: WorkItem, prefix: string): OwnerCall | null {

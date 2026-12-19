@@ -9,7 +9,8 @@ One short page per part. Read them in this order:
 5. [Checks on every change](ci-and-security.md)
 6. [The Jira reader](jira-reader.md)
 7. [The setup check](setup-check.md)
-8. [The business rules](business-rules.md)
+8. [The business rules](business-rules.md), and the
+   [rules for numbers people can trust](metric-rules.md) that every metric follows
 9. [The Open issues screen](open-issues-screen.md)
 10. [The Teams, OKRs, Rollouts and Decisions screens](screens.md)
 11. [Accessibility](accessibility.md)

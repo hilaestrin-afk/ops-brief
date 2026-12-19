@@ -22,6 +22,8 @@ function sprintItems(sprint: string, planned: number, done: number, doneOn: stri
   return Array.from({ length: planned }, (_, n) =>
     item(`${sprint}-${n}`, {
       labels: [sprint],
+      // Made before any sprint starts, so it's in the sprint from its first day.
+      created: "2026-10-01T09:00:00Z",
       ...(n < done
         ? { status: "Done", statusCategory: "done", resolvedAt: `${doneOn}T10:00:00Z`, statusChangedAt: `${doneOn}T10:00:00Z` }
         : { status: "To Do", statusCategory: "todo" }),
@@ -33,7 +35,7 @@ function sprintItems(sprint: string, planned: number, done: number, doneOn: stri
 const run = (items: WorkItem[], yaml: string, date: string) => runRules({ items, history: [], config: testConfig(yaml), now: noon(date) });
 
 describe("sprint health after the sprint", () => {
-  it("rates each finished sprint: 80-115% on track, 65-80% watch, below 65% concern", () => {
+  it("rates each finished sprint: 80% or more on track, 65-80% watch, below 65% concern", () => {
     const items = [
       ...sprintItems("sprint-1", 10, 9, "2026-11-12"),
       ...sprintItems("sprint-2", 10, 7, "2026-11-26"),
@@ -62,7 +64,7 @@ describe("sprint health after the sprint", () => {
     ];
     const team = run(items, LABEL_SPRINTS, "2026-12-17").sprints[0];
     expect(team?.callout?.health).toBe("watch");
-    expect(team?.callout?.reason).toBe("Missed the plan in each of the last 3 sprints (sprint-1 70%, sprint-2 50%, sprint-3 60%).");
+    expect(team?.callout?.reason).toBe("Finished less than 80% of the work planned at the start in each of the last 3 sprints (sprint-1 70%, sprint-2 50%, sprint-3 60%).");
 
     const worse = [
       ...sprintItems("sprint-1", 10, 6, "2026-11-12"),
@@ -100,7 +102,7 @@ describe("sprint health during the sprint", () => {
   });
 
   it("reads real Jira sprints on a company-managed board", () => {
-    const sprint = { name: "PAY Sprint 12", state: "active" as const, start: "2026-12-14", end: "2026-12-25" };
+    const sprint = { id: "412", name: "PAY Sprint 12", state: "active" as const, start: "2026-12-14", end: "2026-12-25" };
     const items = [item("P-1", { sprint }), item("P-2", { sprint }), item("P-3", { sprint })];
     const team = run(items, "sprints:\n  source: auto\n", "2026-12-21").sprints[0];
     expect(team?.current).toMatchObject({ sprint: "PAY Sprint 12", total: 3, health: "watch" });

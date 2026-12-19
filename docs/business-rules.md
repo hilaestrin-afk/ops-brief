@@ -19,6 +19,17 @@ Every rule counts whole days in your company's time zone, set by `time_zone`
 tomorrow, even though it's still yesterday in London, and the brief should
 agree with the people reading it.
 
+Every clock time on screen names its zone, as in "Last updated Dec 19, 23:05
+GMT+2", so a reader in another country doesn't read it as their own clock.
+
+A Jira sprint comes with exact start and end moments, and a two-week sprint
+usually ends at the hour it started (Wednesday 10:00 to Wednesday 10:00). Its
+length is counted in 24-hour blocks, so that sprint is 14 days, from Wednesday
+to the following Tuesday, and the changeover Wednesday belongs to the next
+sprint only. A sprint that ends later in the day than it started (Monday 09:00
+to Friday 17:00) keeps its end day. Sprint dates from the settings file are
+used as they are.
+
 ## Open issues: what needs a push
 
 | Flag | The rule | Keel on Dec 17 |

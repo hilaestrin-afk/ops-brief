@@ -64,7 +64,7 @@ describe("keeping a fresh copy", () => {
     const data = await t.sync.get();
     expect(data.items).toHaveLength(99);
     expect(data.stale).toEqual({ kind: "unavailable", since: "2026-12-17T12:00:00.000Z" });
-    expect(staleMessage(data.stale!, "UTC")).toBe("Showing data from 12:00. Jira didn't answer.");
+    expect(staleMessage(data.stale!, "UTC")).toBe("Showing data from 12:00 UTC. Jira didn't answer.");
   });
 
   it("waits a minute before asking a failing Jira again, then recovers", async () => {
@@ -84,7 +84,13 @@ describe("keeping a fresh copy", () => {
 
   it("explains a wrong token in plain words", () => {
     expect(staleMessage({ kind: "auth", since: "2026-12-17T08:42:00Z" }, "UTC")).toBe(
-      "Showing data from 08:42. Can't reach Jira. Check the token and site in your settings.",
+      "Showing data from 08:42 UTC. Can't reach Jira. Check the token and site in your settings.",
+    );
+  });
+
+  it("names the time zone, so the time can't be read as the reader's own clock", () => {
+    expect(staleMessage({ kind: "unavailable", since: "2026-12-19T21:05:00Z" }, "Asia/Jerusalem")).toBe(
+      "Showing data from 23:05 GMT+2. Jira didn't answer.",
     );
   });
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { runRules } from "@/rules";
 import { ConfigError } from "@/config/errors";
 import { parseConfig } from "@/config/load";
-import { localDate } from "@/rules/dates";
+import { clockTime, localDate } from "@/rules/dates";
 import type { WorkItem } from "@/domain/types";
 import { item, noon, testConfig } from "./helpers/items";
 import { demoConfig, demoSnapshot } from "@/demo";
@@ -197,6 +197,12 @@ describe("time zone", () => {
     expect(localDate(late, "Asia/Jerusalem")).toBe("2026-12-17");
     const result = runRules({ items: demoSnapshot.items, history: demoSnapshot.history, config: demoConfig(), now: late });
     expect(result.today).toBe("2026-12-17");
+  });
+
+  it("names the time zone on every clock time people read", () => {
+    const at = "2026-12-19T21:05:00Z";
+    expect(clockTime(at, "Asia/Jerusalem", true)).toBe("Dec 19, 23:05 GMT+2");
+    expect(clockTime(at, "UTC")).toBe("21:05 UTC");
   });
 
   it("refuses a time zone it doesn't know, in plain words", () => {

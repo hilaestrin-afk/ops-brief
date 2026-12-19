@@ -61,7 +61,8 @@ put an item here, so a new user knows how to use it.
   name is a link to it in Jira, opened in a new tab. In demo mode there's no
   address, so names are plain text.
 - **Last updated.** The top of each screen says when the data was read from
-  Jira, in the team's time zone. In demo mode it says it's saved demo data.
+  Jira, in the team's time zone, with the zone named (for example GMT+2). In
+  demo mode it says it's saved demo data.
 
 ## Team filter
 

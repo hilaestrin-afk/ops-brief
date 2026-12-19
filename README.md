@@ -19,7 +19,10 @@ and every flag says why.
 
 **Live demo:** https://ops-brief-vert.vercel.app shows Keel, a made-up
 security company with 12 teams, read live from Jira. Links to Jira items open
-Jira's sign-in page, because the Keel Jira project is private.
+Jira's sign-in page, because the Keel Jira project is private. Keel's items
+were all made during its first sprint, so the demo judges a finished sprint on
+the work it lists now; a real team's plan comes from each item's Jira history
+([why](docs/metric-rules.md#3-say-when-a-number-is-an-estimate)).
 
 What you'll see: how many items need a push this week and across how many
 teams, a strip of escalations, blocked, at risk and decisions, what moved in

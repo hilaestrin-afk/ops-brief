@@ -42,7 +42,9 @@ know what it rests on.
 - Where: a finished sprint with items that have no Jira history is marked
   `estimated`, and the Teams screen says that the plan was taken from the
   items the sprint lists now. Made-up data, like the Keel demo, can say
-  `sprints.scope_at_start: listed` in its settings, in the open.
+  `sprints.scope_at_start: listed` in its settings, and then the Teams screen
+  and the README say in plain words that the demo's sprint plan is the work
+  each sprint lists now.
 
 ## 4. One rule for missing data, used everywhere
 

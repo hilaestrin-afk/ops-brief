@@ -118,6 +118,13 @@ describe("work added after the sprint started", () => {
     expect(run(items, "2026-11-20").sprints[0]?.closed).toEqual([]);
   });
 
+  it("says so on the Teams screen when a sprint's plan is the work it lists now", () => {
+    const listed = testConfig("sprints:\n  source: jira\n  scope_at_start: listed\n");
+    const result = runRules({ items: [planned("P-1", [s1])], history: [], config: listed, now: noon("2026-11-20") });
+    expect(buildTeamsView(result, listed).scopeNote).toContain("the work the sprint lists now");
+    expect(buildTeamsView(result, testConfig()).scopeNote).toBeNull();
+  });
+
   it("rates on the commitment: 80% or more is on track, with no upper limit", () => {
     const config = testConfig();
     expect(config.rules.sprint_health).not.toHaveProperty("on_track_max");

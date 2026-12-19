@@ -63,8 +63,14 @@ export interface TeamRow {
 export interface TeamsView {
   headline: string;
   subline: string;
+  /** Said on screen when finished sprints are judged on what they list now, not on their history. */
+  scopeNote: string | null;
   rows: TeamRow[];
 }
+
+/** Shown when `sprints.scope_at_start: listed`, so nobody takes those numbers for history-based ones. */
+export const LISTED_SCOPE_NOTE =
+  "In this demo, a finished sprint's plan is the work the sprint lists now. Its items were made during Sprint 1, so their history can't show what was planned at the start. A real team's plan comes from each item's Jira history.";
 
 /** "sprint-1: 7 of 10 planned finished (70%), 2 added later". */
 function closedText(x: TeamSprintHealth["closed"][number]): string {
@@ -78,7 +84,7 @@ export function estimatesNote(missing: number, itemCount: number, what: string):
   return ` ${missing} of ${plural(itemCount, what)} ${missing === 1 ? "has" : "have"} no estimate, and each counts as ${MISSING_ESTIMATE_POINTS} point.`;
 }
 
-export function buildTeamsView(result: RulesResult): TeamsView {
+export function buildTeamsView(result: RulesResult, config?: OpsBriefConfig): TeamsView {
   const flaggedByTeam = new Map(result.brief.map((t) => [t.team, t.shown.length + t.more.length]));
   // The team furthest behind gets the lime bar.
   const behind = result.sprints
@@ -130,6 +136,7 @@ export function buildTeamsView(result: RulesResult): TeamsView {
     subline: sprintName
       ? `Work done against time passed in ${sprintName}. More than 20 points behind is Watch, an early warning, not a verdict. A finished sprint is judged on the work planned at its start.${pointsNote}${estimatedNote}`
       : `Sprint progress shows here once a sprint is under way.${estimatedNote}`,
+    scopeNote: config?.sprints.scope_at_start === "listed" ? LISTED_SCOPE_NOTE : null,
     rows,
   };
 }

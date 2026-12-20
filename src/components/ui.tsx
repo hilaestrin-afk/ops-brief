@@ -8,6 +8,7 @@ import type { BriefData } from "@/data/source";
 import type { Badge, ProgressBar } from "@/views/screens";
 import type { TeamChoice } from "@/views/team-filter";
 import { asOfDate } from "@/views/screens";
+import { clockTime } from "@/rules/dates";
 
 /**
  * An item's key and name. When the Jira address is set, the whole thing is one
@@ -124,16 +125,9 @@ export function InfoTip({ label, text }: { label: string; text: string }) {
   );
 }
 
-/** "Last updated" plus the date and time the data was read, in the brief's time zone. */
+/** "Last updated" plus the date and time the data was read, in the brief's time zone, with the zone named. */
 export function updatedText(at: string, timeZone: string): string {
-  return new Date(at).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone,
-  });
+  return clockTime(at, timeZone, true);
 }
 
 /**

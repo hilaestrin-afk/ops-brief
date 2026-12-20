@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { runRules } from "@/rules";
 import type { SprintChange, SprintRef, WorkItem } from "@/domain/types";
 import { memberOn } from "@/rules/sprint-membership";
+import { sprintDays } from "@/rules/sprint-health";
 import { MISSING_ESTIMATE_POINTS, missingEstimates, unitFor, weightOf } from "@/rules/estimates";
 import { buildOkrsView, buildTeamsView } from "@/views/screens";
 import { item, noon, testConfig } from "./helpers/items";
@@ -159,6 +160,35 @@ describe("sprint membership on a day", () => {
     const partial = item("P-1", { created: before, historyFrom: "2026-11-10T00:00:00.000Z", sprints: [s1], sprintChanges: [] });
     expect(memberOn(partial, key, "2026-11-02", "UTC")).toEqual({ member: true, estimated: true });
     expect(memberOn(partial, key, "2026-11-12", "UTC")).toEqual({ member: true, estimated: false });
+  });
+});
+
+describe("a Jira sprint's first and last day", () => {
+  it("counts a two-week sprint that ends at the hour it started as 14 days", () => {
+    // Wednesday 10:00 to Wednesday 10:00, Tel Aviv time.
+    expect(sprintDays("2026-12-09T08:00:00.000Z", "2026-12-23T08:00:00.000Z", "Asia/Jerusalem")).toEqual({
+      start: "2026-12-09",
+      end: "2026-12-22",
+    });
+  });
+
+  it("gives the changeover day to the next sprint only", () => {
+    const a = sprintDays("2026-12-09T08:00:00.000Z", "2026-12-23T08:00:00.000Z", "Asia/Jerusalem");
+    const b = sprintDays("2026-12-23T08:00:00.000Z", "2027-01-06T08:00:00.000Z", "Asia/Jerusalem");
+    expect(a.end < b.start).toBe(true);
+  });
+
+  it("keeps the end day of a sprint that ends later in the day than it started", () => {
+    expect(sprintDays(s1.start!, s1.end!, "UTC")).toEqual({ start: "2026-11-02", end: "2026-11-13" });
+  });
+
+  it("stays 14 days across a clock change", () => {
+    // Israel moves its clocks forward on Mar 26, 2027, so this sprint is an hour short of 14 days.
+    expect(sprintDays("2027-03-17T08:00:00.000Z", "2027-03-31T07:00:00.000Z", "Asia/Jerusalem").end).toBe("2027-03-30");
+  });
+
+  it("uses bare dates as they are", () => {
+    expect(sprintDays("2026-11-16", "2026-11-27", "UTC")).toEqual({ start: "2026-11-16", end: "2026-11-27" });
   });
 });
 

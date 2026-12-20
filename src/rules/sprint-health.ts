@@ -25,9 +25,9 @@
  */
 import type { OpsBriefConfig } from "../config/schema";
 import type { WorkItem } from "../domain/types";
-import { daysBetween, finishedOn, shareOfTimePassed } from "./dates";
+import { addDays, daysBetween, finishedOn, shareOfTimePassed } from "./dates";
 import { missingEstimates, totalWeight, unitFor, type Unit } from "./estimates";
-import { dayOf, everInSprint, inSprintNow, memberOn, type SprintKey } from "./sprint-membership";
+import { DATE_ONLY, dayOf, everInSprint, inSprintNow, memberOn, type SprintKey } from "./sprint-membership";
 import type { Health } from "./types";
 
 export interface SprintWindow {
@@ -92,7 +92,7 @@ export function sprintWindows(items: WorkItem[], config: OpsBriefConfig): Sprint
     for (const item of items) {
       for (const s of item.sprints ?? (item.sprint ? [item.sprint] : [])) {
         if (!s.start || !s.end || seen.has(s.id)) continue;
-        seen.set(s.id, { key: { kind: "jira", id: s.id }, name: s.name, start: dayOf(s.start, tz), end: dayOf(s.end, tz) });
+        seen.set(s.id, { key: { kind: "jira", id: s.id }, name: s.name, ...sprintDays(s.start, s.end, tz) });
       }
     }
     return [...seen.values()].sort((a, b) => a.start.localeCompare(b.start) || a.key.id.localeCompare(b.key.id));
@@ -100,6 +100,28 @@ export function sprintWindows(items: WorkItem[], config: OpsBriefConfig): Sprint
   return config.sprints.dates
     .map((d) => ({ key: { kind: "label" as const, id: d.label.toLowerCase() }, name: d.label, start: d.start, end: d.end }))
     .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Up to this much past a whole number of days still counts as that number (clock changes). */
+const DAY_SLACK_MS = 90 * 60 * 1000;
+
+/**
+ * A Jira sprint's first and last day. Jira gives exact moments, and a
+ * two-week sprint usually ends at the same hour it started (Wednesday 10:00 to
+ * Wednesday 10:00). Counting both end days would make it 15 days long and put
+ * the changeover day in two sprints. So the length is counted in 24-hour
+ * blocks from the start, and the last day is the day the last block starts on.
+ * A sprint that ends later in the day than it started (Monday 09:00 to Friday
+ * 17:00) keeps its end day. Bare dates are used as they are.
+ */
+export function sprintDays(start: string, end: string, timeZone: string): { start: string; end: string } {
+  const first = dayOf(start, timeZone);
+  if (DATE_ONLY.test(start) || DATE_ONLY.test(end)) return { start: first, end: dayOf(end, timeZone) };
+  const span = Date.parse(end) - Date.parse(start);
+  if (!(span > 0)) return { start: first, end: dayOf(end, timeZone) };
+  const days = Math.max(1, Math.ceil((span - DAY_SLACK_MS) / DAY_MS));
+  return { start: first, end: addDays(first, days - 1) };
 }
 
 const pct = (part: number, whole: number) => (whole === 0 ? 0 : (part / whole) * 100);

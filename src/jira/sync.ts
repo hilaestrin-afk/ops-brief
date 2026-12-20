@@ -17,6 +17,7 @@ import type { WorkItem } from "../domain/types";
 import { discoverFields, type FieldMap, type FieldMatch } from "./fields";
 import { JiraError, type JiraErrorKind, type JiraHttp } from "./http";
 import { readItems } from "./reader";
+import { clockTime } from "../rules/dates";
 
 export const CACHE_MS = 5 * 60_000;
 export const FULL_RELOAD_MS = 24 * 60 * 60_000;
@@ -46,8 +47,8 @@ export interface SyncOptions {
 }
 
 /** The plain sentence shown above the brief when the copy is old. */
-export function staleMessage(note: StaleNote, timeZone?: string): string {
-  const time = new Date(note.since).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
+export function staleMessage(note: StaleNote, timeZone = "UTC"): string {
+  const time = clockTime(note.since, timeZone);
   if (note.kind === "auth" || note.kind === "network" || note.kind === "not_found" || note.kind === "forbidden") {
     return `Showing data from ${time}. Can't reach Jira. Check the token and site in your settings.`;
   }
